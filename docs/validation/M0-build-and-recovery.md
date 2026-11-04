@@ -7,10 +7,11 @@
 3. Windows 程序后台启动；Linux 程序在 WSL Ubuntu 启动，`/healthz` 返回 `ok`，`/setup` 包含防伪字段；Linux 动态链接检查返回 `not a dynamic executable`。
 4. 检出 SEB v3.10.3，记录 commit 与 tree，下载本地 .NET Framework 4.8 引用程序集。
 5. 使用 VS 2019 MSBuild 编译上游服务 Release／x64 成功。
+6. NuGet 还原 packages.config，随后 MSBuild `/restore` 补齐 PackageReference，Runtime 与 Client Release／x64 构建成功。
 
 ## 尚未执行
 
-- SEB Client／Runtime 完整构建与自己的签名验证。
+- 自有完整性模块与签名验证。上游 Runtime 已构建，但提示未包含可选完整性模块。
 - 受限桌面、中文输入、多屏、崩溃恢复及管理员恢复操作。
 - Windows 服务安装与真实运行。
 

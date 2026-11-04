@@ -4,9 +4,9 @@ Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面�
 
 ## 当前状态
 
-已实现后端基础：首次本机创建家长账号、登录退出、CSRF 校验、持久化私有数据库与密钥、健康检查和内嵌页面。Windows 和 Linux x64 运行包均已实际启动验证。
+已实现首次本机创建家长账号、登录退出、CSRF 校验、私有 SQLite 与内嵌页面，以及真实题库离线导入、来源／内容去重、课程目录核准、小题编辑发布撤回、可用池与储备容量。Windows 和 Linux x64 后端均可构建，基础运行已在两个系统验证；题库管理已通过 Edge 真实浏览器流程。
 
-题库导入、每天北京时间 06:00 用完题源免费 200 条额度、多设备管理和 Windows 锁屏正在按计划实施。具体进度见 [实施状态](docs/implementation-status.md)，当前运行包尚未提供完整锁屏能力。
+每天北京时间 06:00 用完题源免费 200 条额度、多设备管理和 Windows 锁屏正在按计划实施。具体进度见 [实施状态](docs/implementation-status.md)，当前运行包尚未提供完整锁屏能力。
 
 ## 从源码运行
 
@@ -19,6 +19,15 @@ go run ./cmd/quizlock-server --config config.example.json --data-dir ../runtime/
 ```
 
 浏览器打开 <http://127.0.0.1:8765>，首次在本机创建账号。没有默认密码。配置文件中的相对路径按配置文件所在目录解析，命令行路径按启动时目录解析，最终转换为绝对路径。
+
+服务停止时，可先导入已有批次，再启动同一数据目录：
+
+```powershell
+cd server
+go run ./cmd/quizlock-server import-batch --batch ../data/question-bank/2026-11-04-batch01 --data-dir ../runtime/server
+```
+
+导入不会自动发布题目；先在课程覆盖页核准实际目录，再整理与审核小题。当前源题中存在旧题、合题和未知册次，不能直接认为已覆盖深圳新版教材。
 
 ## 发布后端
 
@@ -39,4 +48,4 @@ powershell -NoProfile -File scripts/publish-server.ps1 -Version 0.1.0-dev
 
 ## Windows 验证
 
-固定 SEB `v3.10.3`，已用本地 .NET Framework 4.8 引用程序集构建上游服务。客户端与运行时、中文输入、桌面隔离及恢复还需后续构建与实际测试环境验收。用户已确认暂时没有 Windows 测试虚拟机，当前继续代码实现，不在日常桌面执行锁定测试。
+固定 SEB `v3.10.3`，已用本地 .NET Framework 4.8 引用程序集构建上游 Service、Runtime 与 Client。Runtime 构建提示未包含可选完整性模块；业务扩展、自有完整性验证、中文输入、桌面隔离和恢复仍待完成。用户确认暂时没有 Windows 测试虚拟机，继续代码实现，不在日常桌面执行锁定测试。

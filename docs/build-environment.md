@@ -29,4 +29,6 @@ Go 模块与校验记录保存在 `server/go.mod`、`server/go.sum`。构建命�
 
 M0 实际检出后确认，原计划中从 API 响应读取的 `ebe28...` 应记录为 commit；以 `git rev-parse HEAD 'HEAD^{tree}'` 的结果修正，不能混淆两者。
 
-服务构建使用 Release／x64、MSBuild 16.11，以及 `TargetFrameworkRootPath` 指向本地引用程序集包的 `build` 目录。上游 `SafeExamBrowser.Service.exe` 和依赖库已编译成功。服务尚未安装，客户端和 Runtime 的完整构建及桌面行为尚未验收。
+构建使用 Release／x64、MSBuild 16.11，以及 `TargetFrameworkRootPath` 指向本地引用程序集包的 `build` 目录。上游 Service、Runtime、Client 均已编译成功。混合依赖需要先用 NuGet 还原 packages.config，再用 MSBuild `/restore` 还原 PackageReference；仅还原前者会缺少 NAudio 和 Windows SDK Contracts。
+
+Runtime 构建提示 `Integrity module not included`，当前没有安装服务、运行锁屏或验证该模块。完整解决方案的安装工程还需要 WiX 3.11 或更新版，不能把当前可执行文件构建写成安装包验收完成。
