@@ -1,0 +1,14 @@
+/output/
+/runtime/
+/.tools/
+/client/**/bin/
+/client/**/obj/
+/server/config.local.json
+/server/data/
+/secrets/
+/server/secrets/
+/docs/daily/
+__pycache__/
+*.py[cod]
+*.log
+

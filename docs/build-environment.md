@@ -1,0 +1,32 @@
+# 构建环境记录
+
+本文件记录本轮实际观察结果，未运行的检查不标为通过。
+
+| 项目 | 观察结果 |
+| --- | --- |
+| 工作系统 | Windows 11 家庭版中文版，10.0.26200，x64 |
+| 当前进程 | 未提升为管理员 |
+| 原 PATH Go | go1.20.1 windows/amd64，保留原安装 |
+| 本项目工具链 | go1.27.3，独立解压到 `%LOCALAPPDATA%/QuizLock/tools/go1.27.3/go` |
+| Go 归档 SHA-256 | `f26081f438319757f8a1b46d7d0b2c5ec7583d4038e485e0aa725cfde7885fff`，已与官方发布元数据一致性校验 |
+| VS | Visual Studio Professional 2019，16.11.7 |
+| MSBuild | `C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/MSBuild/Current/Bin/MSBuild.exe` |
+| .NET Framework 4.8 引用程序集 | 原系统缺失；已从 NuGet 官方的 Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3 提取到本地工具目录，无需改系统安装 |
+| 引用程序集包 SHA-256 | `8a7e348538e7eb91351696911689f49e3d4f63f8bab517432bbe159b8b1104a2` |
+| NuGet CLI | 独立下载 6.11.1，SHA-256 `c0ddc9cb0633c4607da7e8028eb4f91248c8b74e45a68b0c79fcfa7d78c2a481` |
+| Linux | WSL Ubuntu，内核 6.6.87.2-microsoft-standard-WSL2 |
+| Windows 测试环境 | 未发现 Hyper-V、VirtualBox 或 VMware 命令；用户确认暂时没有测试环境，先继续代码实现 |
+
+Go 模块与校验记录保存在 `server/go.mod`、`server/go.sum`。构建命令见 `scripts/publish-server.ps1`，使用 `CGO_ENABLED=0`。Windows 和 Linux 程序均已启动，健康检查和内嵌设置页通过；Linux `ldd` 返回 `not a dynamic executable`。
+
+## SEB 基线
+
+- 上游：<https://github.com/SafeExamBrowser/seb-win-refactoring>
+- 标签：`v3.10.3`
+- 实际 checkout commit：`ebe28a2553894a5f67d8c69175679f4ca832f73b`
+- Git tree：`454cf5641f97f0946894c94064abf530a6b1715f`
+- 当前检出位置：`%LOCALAPPDATA%/QuizLock/dependencies/seb-v3.10.3`，作为未修改的上游构建依赖；暂未复制进产品源码。
+
+M0 实际检出后确认，原计划中从 API 响应读取的 `ebe28...` 应记录为 commit；以 `git rev-parse HEAD 'HEAD^{tree}'` 的结果修正，不能混淆两者。
+
+服务构建使用 Release／x64、MSBuild 16.11，以及 `TargetFrameworkRootPath` 指向本地引用程序集包的 `build` 目录。上游 `SafeExamBrowser.Service.exe` 和依赖库已编译成功。服务尚未安装，客户端和 Runtime 的完整构建及桌面行为尚未验收。

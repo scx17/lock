@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-11-04T03:38:57+00:00",
+  "quota_date": "2026-11-04",
+  "records": 200,
+  "unique_provider_ids": 200,
+  "unique_provider_content_hashes": 200,
+  "subject_counts": {
+    "语文": 100,
+    "数学": 100
+  },
+  "source_type_counts": {
+    "填空题": 25,
+    "阅读理解": 29,
+    "默写题": 8,
+    "连线题": 16,
+    "写句子": 16,
+    "口语交际，情景问答题": 1,
+    "改错题": 1,
+    "问答题": 4,
+    "判断题": 38,
+    "选择题": 2,
+    "单选题": 60
+  },
+  "source_year_counts": {
+    "2010": 24,
+    "2011": 60,
+    "2012": 55,
+    "2014": 1,
+    "2025": 60
+  },
+  "provider_grade_counts": {
+    "120": 200
+  },
+  "structure_counts": {
+    "needs_review": 102,
+    "machine_checkable": 98
+  },
+  "grading_kind_counts": {
+    "pending": 102,
+    "true_false": 38,
+    "single_choice": 60
+  },
+  "all_publication_status": "draft",
+  "verified_lesson_links": 0,
+  "catalog_lesson_nodes": 233,
+  "plain_answer_nonempty": 100,
+  "reference_answer_text_nonempty": 199,
+  "standalone_analysis_nonempty": 0,
+  "source_image_flags": 0,
+  "review_reason_counts": {
+    "no_atomic_grading_rule": 102,
+    "provider_not_auto_gradable": 100,
+    "requires_editor_normalization": 102,
+    "media_or_complex_html_requires_review": 2,
+    "missing_answer": 1
+  },
+  "quota_before": {
+    "plan": "free",
+    "date": "2026-11-04",
+    "daily_limit": 200,
+    "used": 0,
+    "remaining": 200
+  },
+  "quota_after": {
+    "plan": "free",
+    "date": "2026-11-04",
+    "daily_limit": 200,
+    "used": 200,
+    "remaining": 0
+  },
+  "observations": [
+    "请求上册返回了全年级标记120，因此题目的册次及具体课尚未核准；目录不等于题目已经按课映射。",
+    "语文答案主要位于answer_html，包含多空、开放答案或略，不能把整段参考答案作为输入题的精确答案。",
+    "数学题包含美元符号分隔的LaTeX；只去掉HTML不能完成正确显示。",
+    "独立analysis字段为空不等于完全没有解题说明，部分数学步骤在answer_html中。",
+    "machine_checkable仅表示结构可判，不代表答案和教材归属已经人工审核；全部保持草稿。"
+  ],
+  "specific_review_examples": [
+    {
+      "provider_id": 33360890,
+      "issue": "题干是长度测量，知识点标签却为长方体和正方体的表面积，不能按标签直接映射课次。"
+    },
+    {
+      "provider_id": 33361765,
+      "issue": "身高测量题标为比例尺应用题，知识点标签需要核对。"
+    },
+    {
+      "provider_id": 4927032,
+      "issue": "选择题字段没有分离选项且答案为B|C，需要人工确认题型。"
+    },
+    {
+      "provider_id": 4930937,
+      "issue": "左右方向两问答案为A|B，不能直接当成无序多选答案。"
+    },
+    {
+      "provider_id": 7027841,
+      "issue": "赠汪伦参考答案出现疑似错字“进我情”，发布前应核对原文。"
+    }
+  ]
+}

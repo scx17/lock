@@ -1,0 +1,51 @@
+{
+  "reviewed_at": "2026-11-04T06:20:21+00:00",
+  "batch": "2026-11-04-batch01",
+  "provider": "tizhuang",
+  "review_method": "只读规范化题面检查；候选重复组再逐字段比对原始题干、选项与答案",
+  "source_jsonl_sha256": "b27a4f0a5040f6bf19995fc7c310e3043b585c828a842c6dabc6c6424018ba39",
+  "raw_record_count": 200,
+  "unique_provider_id_count": 200,
+  "unique_provider_content_hash_count": 200,
+  "normalized_content_group_count": 199,
+  "confirmed_duplicate_group_count": 1,
+  "confirmed_duplicate_record_count": 1,
+  "duplicate_groups": [
+    {
+      "canonical_provider_id": 33475618,
+      "duplicate_provider_ids": [
+        33500283
+      ],
+      "subject_id": 2,
+      "provider_grade_id": 120,
+      "question_type": "单选题",
+      "prompt_text": "钟面上（ ）时整,时针和分针形成的角是直角.",
+      "review_fingerprint": "c8973437bfb95b2837f332ae1aedeba7683ccd9fad549e55832a3317dd336811",
+      "verified_equal_fields": [
+        "subject_id",
+        "grade_id",
+        "question_type",
+        "title",
+        "title_html",
+        "options",
+        "options_html",
+        "answer",
+        "answer_html",
+        "subquestions",
+        "has_images",
+        "image_urls"
+      ],
+      "provider_content_hashes_differ": true,
+      "status": "confirmed_exact_duplicate"
+    }
+  ],
+  "archive_files_modified": false,
+  "production_import_status": "not_implemented",
+  "notes": [
+    "原始200条、逐请求响应、草稿SQLite及原质量报告保留不变。",
+    "正式导入时将重复来源ID关联到主来源，只建立一份候选题。",
+    "199是本次规则得到的来源题面分组数，不是已发布题数，也不代表完成人工语义去重。",
+    "本次复核的文本指纹用于筛查首批无图数据，不替代正式后端保留公式及媒体结构的去重实现。",
+    "本次只读取本地题目，没有调用题源取题接口。"
+  ]
+}

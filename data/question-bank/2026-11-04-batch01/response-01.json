@@ -1,0 +1,19 @@
+{
+  "request": {
+    "subject_id": 1,
+    "grade_id": 121,
+    "edition_id": 139,
+    "auto_gradable": "true",
+    "has_images": "false",
+    "offset": 0,
+    "limit": 20,
+    "random_order": "false"
+  },
+  "received_at": "2026-11-04T03:13:19+00:00",
+  "response": {
+    "items": [],
+    "count": 0,
+    "quota_used_today": 0,
+    "quota_remaining_today": 200
+  }
+}
