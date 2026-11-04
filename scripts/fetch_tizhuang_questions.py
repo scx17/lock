@@ -229,8 +229,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    local_data = os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
-    parser.add_argument("--key-file", type=Path, default=Path(local_data) / "QuizLock" / "secrets" / "tizhuang-api-key.txt")
+    parser.add_argument("--key-file", type=Path, default=PROJECT_ROOT / "server" / "tizhuang-api-key.txt")
     arguments = parser.parse_args()
     try:
         run(arguments.key_file)

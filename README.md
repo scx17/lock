@@ -15,7 +15,7 @@ Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面�
 ```powershell
 cd server
 go test ./...
-go run ./cmd/quizlock-server --data-dir ../runtime/server --import-enabled=false
+go run ./cmd/quizlock-server --config config.example.json --data-dir ../runtime/server --import-enabled=false
 ```
 
 浏览器打开 <http://127.0.0.1:8765>，首次在本机创建账号。没有默认密码。配置文件中的相对路径按配置文件所在目录解析，命令行路径按启动时目录解析，最终转换为绝对路径。
@@ -28,14 +28,14 @@ powershell -NoProfile -File scripts/publish-server.ps1 -Version 0.1.0-dev
 
 产物位于 `output/server/windows-amd64/quizlock-server.exe` 与 `output/server/linux-amd64/quizlock-server`，这些构建文件不提交到源码仓库。页面和静态资源内嵌于程序，程序可在其他工作目录启动。
 
-跨机监听必须配置 `--tls-cert` 和 `--tls-key`；本机调试默认监听回环地址。首次账号设置只允许从本机回环地址访问。私有数据目录、题源 Key、运行日志和账号信息不进入源码或静态资源。
+跨机监听必须配置 `--tls-cert` 和 `--tls-key`；本机调试默认监听回环地址。首次账号设置只允许从本机回环地址访问。账号、设备凭据、会话密钥、运行数据库和日志保存在私有数据目录；Web 静态目录不公开这些文件。
 
 ## 方案与数据
 
 - [详细实施计划](docs/superpowers/plans/2026-11-03-windows-v1-implementation-plan.md)
 - [技术方案与题库基线](docs/superpowers/plans/2026-11-03-windows-v1-design-and-roadmap.md)
 - 首批数据在 `data/question-bank/2026-11-04-batch01`：200 个真实来源 ID，已确认一组不同 ID 的同题，按已核对规则为 199 组题面；全部保持草稿，不能直接当作已审核课程题库。
-- 题源 Key 沿用本机私有文件，默认 Windows 路径为 `%LOCALAPPDATA%/QuizLock/secrets/tizhuang-api-key.txt`，内容按用户要求明文保存。代码只保存路径，不保存 Key 内容。
+- 题源免费 Key 按用户明确要求明文保存在 `server/tizhuang-api-key.txt`，随源码提交；后端发布脚本将该文件复制到两个运行包中。程序默认读取可执行文件同级的 `tizhuang-api-key.txt`，也可通过配置或 `--tizhuang-key-file` 指定路径。Key 不嵌入 Web 静态资源，不输出到日志。
 
 ## Windows 验证
 

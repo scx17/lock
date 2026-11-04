@@ -1,6 +1,6 @@
 {
   "listen": "127.0.0.1:8765",
   "dataDir": "./data",
-  "tizhuangKeyFile": "../secrets/tizhuang-api-key.txt",
+  "tizhuangKeyFile": "./tizhuang-api-key.txt",
   "importEnabled": true
 }

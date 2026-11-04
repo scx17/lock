@@ -38,6 +38,7 @@ try {
         $taskOutput = Join-Path $taskOutputDirectory $taskFilename
         & $GoPath build -trimpath -ldflags "-s -w -X main.version=$Version" -o $taskOutput './cmd/quizlock-server'
         if ($LASTEXITCODE -ne 0) { throw "$taskTarget 构建失败。" }
+        Copy-Item -LiteralPath (Join-Path $taskServerRoot 'tizhuang-api-key.txt') -Destination (Join-Path $taskOutputDirectory 'tizhuang-api-key.txt') -Force
         Get-FileHash -LiteralPath $taskOutput -Algorithm SHA256 | Select-Object Path, Hash
     }
 } finally {

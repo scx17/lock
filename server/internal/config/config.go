@@ -24,13 +24,10 @@ func Defaults() Config {
 	if err != nil {
 		base = "."
 	}
-	keyBase := os.Getenv("LOCALAPPDATA")
-	if keyBase == "" {
-		keyBase = base
-	}
+	executable, _ := os.Executable()
 	return Config{
 		Listen: "127.0.0.1:8765", DataDir: filepath.Join(base, "QuizLock", "server"),
-		TizhuangKey: filepath.Join(keyBase, "QuizLock", "secrets", "tizhuang-api-key.txt"), ImportEnabled: true,
+		TizhuangKey: filepath.Join(filepath.Dir(executable), "tizhuang-api-key.txt"), ImportEnabled: true,
 	}
 }
 
