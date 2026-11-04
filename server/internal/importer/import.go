@@ -134,12 +134,21 @@ func classify(q RawQuestion) (string, []string) {
 }
 
 func ImportQuestions(ctx context.Context, store *storage.Store, questions []RawQuestion) (Result, error) {
-	result := Result{Records: len(questions)}
 	tx, err := store.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Result{}, err
+	}
+	defer tx.Rollback()
+	result, err := ImportInTransaction(ctx, tx, questions)
 	if err != nil {
 		return result, err
 	}
-	defer tx.Rollback()
+	return result, tx.Commit()
+}
+
+// ImportInTransaction 将来源、请求日志及采集游标纳入调用方的同一事务。
+func ImportInTransaction(ctx context.Context, tx *sql.Tx, questions []RawQuestion) (Result, error) {
+	result := Result{Records: len(questions)}
 	now := time.Now().UTC().Format(time.RFC3339)
 	for _, question := range questions {
 		if question.ID <= 0 || question.SubjectID <= 0 {
@@ -147,6 +156,7 @@ func ImportQuestions(ctx context.Context, store *storage.Store, questions []RawQ
 		}
 		raw := question.Raw
 		if len(raw) == 0 {
+			var err error
 			raw, err = json.Marshal(question)
 			if err != nil {
 				return result, err
@@ -209,7 +219,7 @@ func ImportQuestions(ctx context.Context, store *storage.Store, questions []RawQ
 		}
 	}
 	result.AlreadyImported = result.Records > 0 && result.IDDuplicates == result.Records && result.Conflicts == 0
-	return result, tx.Commit()
+	return result, nil
 }
 
 func saveConflict(ctx context.Context, tx *sql.Tx, sourceID, providerID int64, reason string, raw []byte, now string) error {

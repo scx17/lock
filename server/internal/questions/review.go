@@ -366,6 +366,15 @@ func (s *Service) ReserveSource(ctx context.Context, sourceID, lessonID int64) (
 		return false, err
 	}
 	defer tx.Rollback()
+	reserved, err := ReserveInTransaction(ctx, tx, sourceID, lessonID)
+	if err != nil {
+		return false, err
+	}
+	return reserved, tx.Commit()
+}
+
+// ReserveInTransaction 只为已核准课次申请来源占位，不代表题目已审核或发布。
+func ReserveInTransaction(ctx context.Context, tx *sql.Tx, sourceID, lessonID int64) (bool, error) {
 	var existing int
 	if err := tx.QueryRowContext(ctx, `SELECT
  (SELECT count(*) FROM source_reservations WHERE source_id=?)+
@@ -395,7 +404,7 @@ func (s *Service) ReserveSource(ctx context.Context, sourceID, lessonID int64) (
 	if _, err := tx.ExecContext(ctx, "INSERT INTO source_reservations(source_id,lesson_id,created_at) VALUES(?,?,?)", sourceID, lessonID, time.Now().UTC().Format(time.RFC3339)); err != nil {
 		return false, err
 	}
-	return true, tx.Commit()
+	return true, nil
 }
 
 func (s *Service) ReleaseSource(ctx context.Context, sourceID int64) error {

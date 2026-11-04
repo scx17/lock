@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gofrs/flock"
+	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/config"
 	"quizlock.local/server/internal/storage"
 	"quizlock.local/server/internal/web"
@@ -33,6 +34,14 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	website, err := web.New(store, logger, cfg.TLSCert != "")
 	if err != nil {
 		return err
+	}
+	if cfg.ImportEnabled {
+		worker := collector.New(store, collector.NewClient(cfg.TizhuangKey), logger)
+		website.Collector = worker
+		workerCtx, cancel := context.WithCancel(ctx)
+		done := make(chan struct{})
+		go func() { defer close(done); worker.Run(workerCtx) }()
+		defer func() { cancel(); <-done }()
 	}
 	server := &http.Server{
 		Addr: cfg.Listen, Handler: website.Handler(), ReadHeaderTimeout: 10 * time.Second,

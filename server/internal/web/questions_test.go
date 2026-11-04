@@ -38,7 +38,7 @@ func TestSeedManagementPagesAndCatalogForms(t *testing.T) {
 	if response.StatusCode != http.StatusSeeOther {
 		t.Fatalf("登录失败: %d", response.StatusCode)
 	}
-	for _, page := range []string{"/", "/questions", "/questions?view=questions", "/sources/1", "/catalog?book=1"} {
+	for _, page := range []string{"/", "/questions", "/questions?view=questions", "/sources/1", "/catalog?book=1", "/imports"} {
 		response, err = client.Get(server.URL + page)
 		if err != nil {
 			t.Fatal(err)

@@ -14,6 +14,7 @@ import (
 	"github.com/gofrs/flock"
 
 	"quizlock.local/server/internal/app"
+	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/config"
 	"quizlock.local/server/internal/importer"
 	"quizlock.local/server/internal/storage"
@@ -34,6 +35,13 @@ func main() {
 		}
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "collect-now" {
+		if err := collectNow(os.Args[2:], logger); err != nil {
+			logger.Error("采集未能完成", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
 	cfg, err := config.Load(os.Args[1:])
 	if err != nil {
 		logger.Error("配置无效", "error", err)
@@ -45,6 +53,41 @@ func main() {
 		logger.Error("后端停止", "error", err)
 		os.Exit(1)
 	}
+}
+
+func collectNow(args []string, logger *slog.Logger) error {
+	cfg, err := config.Load(args)
+	if err != nil {
+		return err
+	}
+	if !cfg.ImportEnabled {
+		return errors.New("当前配置关闭了采集")
+	}
+	if err := os.MkdirAll(cfg.DataDir, 0700); err != nil {
+		return err
+	}
+	lock := flock.New(filepath.Join(cfg.DataDir, "instance.lock"))
+	locked, err := lock.TryLock()
+	if err != nil || !locked {
+		return errors.New("请先停止使用该目录的服务，或在后台页面续跑")
+	}
+	defer lock.Unlock()
+	store, err := storage.Open(cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	worker := collector.New(store, collector.NewClient(cfg.TizhuangKey), logger)
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer cancel()
+	if err := worker.Tick(ctx, true); err != nil {
+		return err
+	}
+	runs, err := collector.Runs(ctx, store)
+	if err != nil {
+		return err
+	}
+	return json.NewEncoder(os.Stdout).Encode(runs)
 }
 
 func importBatch(args []string) error {

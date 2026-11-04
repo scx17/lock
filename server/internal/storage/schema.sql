@@ -117,3 +117,57 @@ CREATE TABLE IF NOT EXISTS source_reservations (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS question_state ON questions(status,active,subject_id);
+
+CREATE TABLE IF NOT EXISTS collection_settings (
+    id INTEGER PRIMARY KEY CHECK(id=1),
+    enabled INTEGER NOT NULL DEFAULT 1,
+    schedule TEXT NOT NULL DEFAULT '06:00',
+    subjects_json TEXT NOT NULL DEFAULT '[1,2]',
+    next_attempt TEXT NOT NULL DEFAULT '',
+    last_error TEXT NOT NULL DEFAULT ''
+);
+INSERT OR IGNORE INTO collection_settings(id) VALUES(1);
+CREATE TABLE IF NOT EXISTS collection_runs (
+    quota_date TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    remaining INTEGER NOT NULL DEFAULT 0,
+    member_remaining INTEGER,
+    fetched INTEGER NOT NULL DEFAULT 0,
+    inserted INTEGER NOT NULL DEFAULT 0,
+    id_duplicates INTEGER NOT NULL DEFAULT 0,
+    content_duplicates INTEGER NOT NULL DEFAULT 0,
+    conflicts INTEGER NOT NULL DEFAULT 0,
+    reserved INTEGER NOT NULL DEFAULT 0,
+    unknown_pages INTEGER NOT NULL DEFAULT 0,
+    reason TEXT NOT NULL DEFAULT '',
+    started_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS collection_cursors (
+    scope_key TEXT PRIMARY KEY,
+    offset INTEGER NOT NULL DEFAULT 0,
+    exhausted_day TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS collection_requests (
+    id TEXT PRIMARY KEY,
+    quota_date TEXT NOT NULL REFERENCES collection_runs(quota_date),
+    scope_key TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    scope_json TEXT NOT NULL,
+    quota_before_json TEXT NOT NULL,
+    page_offset INTEGER NOT NULL,
+    page_limit INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'pending',
+    returned INTEGER NOT NULL DEFAULT 0,
+    inserted INTEGER NOT NULL DEFAULT 0,
+    id_duplicates INTEGER NOT NULL DEFAULT 0,
+    content_duplicates INTEGER NOT NULL DEFAULT 0,
+    conflicts INTEGER NOT NULL DEFAULT 0,
+    reserved INTEGER NOT NULL DEFAULT 0,
+    raw_digest TEXT NOT NULL DEFAULT '',
+    error TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS collection_request_day ON collection_requests(quota_date,state);

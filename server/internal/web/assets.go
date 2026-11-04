@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
+	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/model"
 )
 
@@ -16,6 +18,25 @@ var resources embed.FS
 
 func templates() (*template.Template, error) {
 	return template.New("pages").Funcs(template.FuncMap{
+		"collectionStatus": collector.StatusName,
+		"hasInt":           func(values []int, id int) bool { return slices.Contains(values, id) },
+		"subjectChoices": func() []struct {
+			ID   int
+			Name string
+		} {
+			return []struct {
+				ID   int
+				Name string
+			}{{1, "语文"}, {2, "数学"}, {3, "英语"}, {10, "科学"}, {11, "道德与法治"}}
+		},
+		"beijing": func(value string) string {
+			parsed, err := time.Parse(time.RFC3339, value)
+			if err != nil {
+				return value
+			}
+			zone, _ := time.LoadLocation("Asia/Shanghai")
+			return parsed.In(zone).Format("2006-01-02 15:04")
+		},
 		"subject": model.SubjectName,
 		"kind":    model.KindName,
 		"semester": func(value string) string {

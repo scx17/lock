@@ -81,6 +81,14 @@ def main() -> None:
                     page.locator('nav a[href="/catalog"]').click()
                     assert page.locator('input[name="baseline"]').input_value() == "10"
                     page.screenshot(path=str(output / "catalog-desktop.png"))
+                    page.locator('nav a[href="/imports"]').click()
+                    assert page.locator('input[name="schedule"]').input_value() == "06:00"
+                    page.screenshot(path=str(output / "imports-desktop.png"))
+                    page.get_by_role("button", name="保存采集设置").click()
+                    assert "采集设置已保存" in page.locator("main").inner_text()
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    page.screenshot(path=str(output / "imports-mobile.png"))
+                    assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), "采集页窄屏产生页面级横向溢出"
                     page.set_viewport_size({"width": 390, "height": 844})
                     page.goto(address + "/")
                     page.screenshot(path=str(output / "dashboard-mobile.png"))
@@ -89,7 +97,7 @@ def main() -> None:
                     page.wait_for_url("**/login")
                     assert not errors, errors
                     browser.close()
-                print(json.dumps({"browser": "Microsoft Edge headless", "login_logout": "passed", "real_seed_sources": 199, "source_and_catalog_pages": "passed", "mobile_overflow": False, "page_errors": errors, "screenshots": str(output)}, ensure_ascii=False))
+                print(json.dumps({"browser": "Microsoft Edge headless", "login_logout": "passed", "real_seed_sources": 199, "source_catalog_import_pages": "passed", "mobile_overflow": False, "page_errors": errors, "screenshots": str(output)}, ensure_ascii=False))
             finally:
                 process.terminate()
                 process.wait(timeout=10)

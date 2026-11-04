@@ -12,11 +12,13 @@ import (
 
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
+	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/questions"
 	"quizlock.local/server/internal/storage"
 )
 
 type Web struct {
+	Collector *collector.Collector
 	Store     *storage.Store
 	Logger    *slog.Logger
 	pages     *template.Template
@@ -82,6 +84,7 @@ func (w *Web) Handler() http.Handler {
 	admin.Handle("POST /logout", w.auth(http.HandlerFunc(w.logout)))
 	admin.Handle("GET /{$}", w.auth(http.HandlerFunc(w.dashboard)))
 	w.questionRoutes(admin)
+	w.collectionRoutes(admin)
 	guard := csrf.Protect(w.csrfKey, csrf.Secure(w.secure), csrf.HttpOnly(true), csrf.SameSite(csrf.SameSiteLaxMode), csrf.ErrorHandler(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		w.Logger.Warn("表单来源或防伪校验失败", "path", r.URL.Path, "reason", csrf.FailureReason(r))
 		http.Error(rw, "页面校验已过期，请刷新后重试", http.StatusForbidden)
