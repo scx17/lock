@@ -1,0 +1,423 @@
+openapi: 3.1.0
+info:
+  title: QuizLock 设备与答题接口
+  version: 0.4.0-dev
+  description: >-
+    JSON 使用 camelCase；时间使用带时区的 UTC RFC3339，间隔单位为秒。
+    管理接口使用家长 Cookie，写操作同时校验 X-CSRF-Token。
+    设备和答题令牌分别独立，只能访问各自权限域。所有请求拒绝未知字段。
+servers:
+  - url: http://127.0.0.1:8765
+paths:
+  /healthz:
+    get:
+      responses:
+        '200': {description: 运行正常，不返回私有信息}
+  /api/admin/devices:
+    get:
+      security: [{adminCookie: []}]
+      responses:
+        '200':
+          description: 设备列表，同时在 X-CSRF-Token 响应头返回写操作防伪令牌
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Device'}}
+  /api/admin/devices/invitations:
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties: {name: {type: string, minLength: 1, maxLength: 120}}
+      responses:
+        '200':
+          description: 一次性登记凭据，十分钟有效；仅此响应展示原文
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {code: {type: string}, expiresAt: {type: string, format: date-time}}
+  /api/device/register:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties: {code: {type: string}}
+      responses:
+        '200':
+          description: 独立设备凭据与初始 suspensionId；设备先持久化 mode=suspended 再同步，actualMode=unknown 表示后台尚未收到设备确认
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {device: {$ref: '#/components/schemas/Device'}, token: {type: string}}
+        '400': {$ref: '#/components/responses/Invalid'}
+  /api/device/sync:
+    post:
+      security: [{deviceBearer: []}]
+      description: >-
+        建议每五秒调用。先处理本地停用事件，再处理回执，最后返回策略、最新待执行控制和有效提醒。
+        设备身份由 Bearer 凭据确定，不能在正文指定其他设备。
+        重复投递按 operationId、eventId、deliveryId 持久化去重。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SyncInput'}
+      responses:
+        '200':
+          description: 同步成功；下发不等于已执行或已展示
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  device: {$ref: '#/components/schemas/Device'}
+                  policy: {$ref: '#/components/schemas/Policy'}
+                  command: {$ref: '#/components/schemas/Command'}
+                  acknowledgedEvents: {type: array, items: {type: string}}
+                  reminders: {type: array, items: {$ref: '#/components/schemas/Reminder'}}
+                  serverTime: {type: string, format: date-time}
+        '401': {description: 设备身份无效}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/admin/devices/{id}/policy/preview:
+    parameters: [{$ref: '#/components/parameters/DeviceID'}]
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Policy'}}}
+      responses:
+        '200':
+          description: 与保存及实际供题共用解析逻辑，预览最多五道公开题干
+          content: {application/json: {schema: {$ref: '#/components/schemas/Preview'}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+  /api/admin/devices/{id}/policy:
+    parameters: [{$ref: '#/components/parameters/DeviceID'}]
+    put:
+      security: [{adminCookie: [], csrfToken: []}]
+      description: >-
+        policyVersion 必须是当前版本；保存后加一。普通策略仅下一周期生效，不改变启停或当前会话。
+        题量不足可保存为待就绪策略，但不能启用，创建会话仍会拒绝不足范围。
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Policy'}}}
+      responses:
+        '200':
+          description: 保存后的版本与匹配统计
+          content: {application/json: {schema: {$ref: '#/components/schemas/Preview'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/admin/devices/{id}/commands:
+    parameters: [{$ref: '#/components/parameters/DeviceID'}]
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [operationId, kind, controlRevision]
+              properties:
+                operationId: {type: string, minLength: 1, maxLength: 128}
+                kind: {enum: [suspend, enable]}
+                controlRevision: {type: integer, minimum: 0, description: 当前控制版本，防止并发旧操作覆盖}
+                suspensionId: {type: string, description: 启用时必须匹配当前停用标识；已启用时为空}
+      responses:
+        '200':
+          description: 已排队；相同操作 ID 与相同正文幂等，内容不同时冲突
+          content: {application/json: {schema: {$ref: '#/components/schemas/Command'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/device/lock-sessions:
+    post:
+      security: [{deviceBearer: []}]
+      description: >-
+        设备与 cycleId 幂等，同设备只能有一个未完成会话。
+        使用设备已接收且未倒退于已生效版本的策略；整个本轮题池与答案保持服务端快照。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [cycleId, policyVersion]
+              properties: {cycleId: {type: string, minLength: 1, maxLength: 128}, policyVersion: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: 会话及本轮专用答题 URL；结束后的幂等响应不再返回 URL
+          content: {application/json: {schema: {$ref: '#/components/schemas/Session'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/device/lock-sessions/{id}:
+    parameters: [{$ref: '#/components/parameters/SessionID'}]
+    get:
+      security: [{deviceBearer: []}]
+      responses:
+        '200':
+          description: 仅本设备服务核对的真实通过状态，不返回网页令牌
+          content: {application/json: {schema: {$ref: '#/components/schemas/Session'}}}
+        '404': {description: 会话不存在或不属于本设备}
+  /api/device/lock-sessions/{id}/complete:
+    parameters: [{$ref: '#/components/parameters/SessionID'}]
+    post:
+      security: [{deviceBearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties: {reason: {enum: [passed, suspended]}}
+      responses:
+        '200':
+          description: 只确认已通过或已停用的恢复，不更改启停或创建周期；重复调用幂等
+          content: {application/json: {schema: {$ref: '#/components/schemas/Session'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /play/{token}:
+    parameters:
+      - {name: token, in: path, required: true, schema: {type: string}}
+    get:
+      responses:
+        '200': {description: 内嵌答题 HTML，使用本地 KaTeX；网页没有桌面恢复权限}
+        '410': {description: 本轮已结束、停用或链接无效}
+  /api/quiz/current:
+    get:
+      security: [{quizBearer: []}]
+      responses:
+        '200':
+          description: 当前分配；不包含答案、来源身份、解析或私有题池
+          content: {application/json: {schema: {$ref: '#/components/schemas/QuizView'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/quiz/answers:
+    post:
+      security: [{quizBearer: []}]
+      description: >-
+        请求 ID 与正文幂等。旧分配拒绝；答错原子换题且排除刚答错的小题，答对只标记本轮通过。
+        输入题逐空比较，首尾空白可忽略，全半角和大小写仅按题目配置处理，单位变体由审核者逐空枚举。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [requestId, assignmentId]
+              properties:
+                requestId: {type: string, minLength: 1, maxLength: 128}
+                assignmentId: {type: string}
+                choiceIds: {type: array, maxItems: 12, items: {type: string}}
+                blanks: {type: array, maxItems: 20, items: {type: string, maxLength: 2000}}
+      responses:
+        '200':
+          description: 通过状态或下一道题；不返回标准答案
+          content: {application/json: {schema: {$ref: '#/components/schemas/QuizView'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/admin/reminders:
+    get:
+      security: [{adminCookie: []}]
+      responses:
+        '200':
+          description: 最近三百条按设备区分的投递及展示记录
+          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Reminder'}}}}
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [content, deviceIds]
+              properties:
+                content: {type: string, minLength: 1, maxLength: 4000}
+                deviceIds: {type: array, minItems: 1, maxItems: 100, items: {type: string}}
+                sendAt: {type: string, format: date-time, description: 留空表示立即发送，截止为计划发送后五分钟}
+      responses:
+        '200':
+          description: 提醒已保存，所有目标设备原子创建成功
+          content: {application/json: {schema: {type: object, properties: {id: {type: string}}}}}
+components:
+  securitySchemes:
+    adminCookie: {type: apiKey, in: cookie, name: quizlock-admin}
+    csrfToken: {type: apiKey, in: header, name: X-CSRF-Token}
+    deviceBearer: {type: http, scheme: bearer, description: 独立设备身份，不可用于家长或答题接口}
+    quizBearer: {type: http, scheme: bearer, description: 仅当前周期答题；恢复完成或持久停用后失效}
+  parameters:
+    DeviceID: {name: id, in: path, required: true, schema: {type: string}}
+    SessionID: {name: id, in: path, required: true, schema: {type: string}}
+  responses:
+    Invalid:
+      description: 参数无效或未知字段
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Conflict:
+      description: 状态、分配或版本冲突，或范围不足两题；不得静默放宽或授权恢复
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Error: {type: object, required: [error], properties: {error: {type: string}}}
+    Policy:
+      type: object
+      additionalProperties: false
+      required: [intervalSeconds]
+      properties:
+        intervalSeconds: {type: integer, minimum: 30, maximum: 86400}
+        policyVersion: {type: integer, minimum: 0}
+        questionScopes:
+          type: array
+          maxItems: 20
+          items: {$ref: '#/components/schemas/Scope'}
+    Scope:
+      type: object
+      additionalProperties: false
+      description: 组内取交集，多组取并集；缺省或空集合不限制；全空使用二至六年级已审核发布池
+      properties:
+        grades: {type: array, items: {type: integer, minimum: 2, maximum: 6}}
+        subjectIds: {type: array, items: {enum: [1, 2, 3, 10, 11]}}
+        textbookIds: {type: array, items: {type: integer, minimum: 1}}
+        semesters: {type: array, items: {enum: [upper, lower]}}
+        kinds: {type: array, items: {enum: [single_choice, multiple_choice, true_false, short_text]}}
+        lessonRange:
+          type: object
+          additionalProperties: false
+          required: [fromLessonId, toLessonId]
+          properties:
+            textbookId: {type: integer, minimum: 0, description: 可省略，由端点确定本地教材分册身份}
+            fromLessonId: {type: integer, minimum: 1}
+            toLessonId: {type: integer, minimum: 1, description: 同册同版本且顺序不逆转，首尾相同表示单课}
+        lessonIds: {type: array, items: {type: integer}, description: 服务端重新解析的课次快照，不接受脱离区间的快照}
+        catalogVersions: {type: object, additionalProperties: {type: integer}, description: 教材 ID 到核准目录版本的快照}
+    Preview:
+      type: object
+      properties:
+        policy: {$ref: '#/components/schemas/Policy'}
+        count: {type: integer}
+        ready: {type: boolean}
+        kinds: {type: object, additionalProperties: {type: integer}}
+        questions: {type: array, items: {$ref: '#/components/schemas/PublicQuestion'}}
+    Device:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        desiredMode: {enum: [suspended, enabled]}
+        actualMode: {enum: [unknown, suspended, enabled]}
+        suspensionId: {type: string}
+        controlRevision: {type: integer}
+        executedControlRevision: {type: integer}
+        policyVersion: {type: integer}
+        receivedPolicyVersion: {type: integer}
+        appliedPolicyVersion: {type: integer}
+        localSequence: {type: integer}
+        passwordReady: {type: boolean}
+        cycleId: {type: string}
+        phase: {type: string}
+        lastSeen: {type: string}
+    Command:
+      type: object
+      properties:
+        operationId: {type: string}
+        revision: {type: integer}
+        kind: {enum: [suspend, enable]}
+        suspensionId: {type: string, description: 永久解锁产生的新停用标识}
+        expectedSuspensionId: {type: string, description: 启用必须匹配设备本地当前停用标识}
+        status: {enum: [pending, executed, conflict, superseded]}
+    SyncInput:
+      type: object
+      additionalProperties: false
+      required: [mode, phase, executedControlRevision, receivedPolicyVersion, appliedPolicyVersion, passwordReady]
+      properties:
+        mode: {enum: [enabled, suspended]}
+        suspensionId: {type: string, maxLength: 128, description: 停用时必填，已启用时为空}
+        executedControlRevision: {type: integer, minimum: 0}
+        receivedPolicyVersion: {type: integer, minimum: 0}
+        appliedPolicyVersion: {type: integer, minimum: 0}
+        passwordReady: {type: boolean}
+        cycleId: {type: string, maxLength: 128}
+        phase: {enum: [NotReady, Counting, StartingQuiz, Locked, Password, Restoring, Exempt, Recovering]}
+        events:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [eventId, sequence, kind, suspensionId, controlRevision]
+            properties:
+              eventId: {type: string, minLength: 1, maxLength: 128}
+              sequence: {type: integer, minimum: 1}
+              kind: {const: password_suspend}
+              suspensionId: {type: string, minLength: 1, maxLength: 128}
+              controlRevision: {type: integer, minimum: 0, description: 事件产生时设备已执行的控制版本，用于拒绝延迟旧事件覆盖新启用}
+        receipts:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [operationId, revision, status]
+            properties:
+              operationId: {type: string}
+              revision: {type: integer}
+              status: {enum: [executed, conflict]}
+        reminderReceipts:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [deliveryId, displayedAt]
+            properties:
+              deliveryId: {type: string}
+              displayedAt: {type: string, format: date-time, description: 设备实际展示时间，不得早于投递、晚于截止或晚于同步服务器时间}
+    PublicQuestion:
+      type: object
+      additionalProperties: false
+      properties:
+        id: {type: string}
+        kind: {enum: [single_choice, multiple_choice, true_false, short_text]}
+        prompt: {type: string}
+        options:
+          type: array
+          items:
+            type: object
+            properties: {id: {type: string}, text: {type: string}}
+        blankCount: {type: integer}
+    QuizView:
+      type: object
+      properties:
+        sessionId: {type: string}
+        assignmentId: {type: string}
+        question: {$ref: '#/components/schemas/PublicQuestion'}
+        passed: {type: boolean, description: 仅网页展示；Windows 服务必须独立查询本设备会话核实}
+    Session:
+      type: object
+      properties:
+        id: {type: string}
+        cycleId: {type: string}
+        policyVersion: {type: integer}
+        state: {enum: [active, passed, complete, cancelled]}
+        passed: {type: boolean}
+        playUrl: {type: string, description: 仅创建或恢复未通过会话时返回，不用于授权桌面恢复}
+    Reminder:
+      type: object
+      properties:
+        id: {type: string}
+        deliveryId: {type: string}
+        deviceId: {type: string}
+        content: {type: string}
+        sendAt: {type: string, format: date-time}
+        expiresAt: {type: string, format: date-time}
+        state: {enum: [pending, delivered, displayed, expired]}
+        displayedAt: {type: string}

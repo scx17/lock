@@ -5,3 +5,4 @@
 fieldset{border:1px solid var(--line);border-radius:9px;margin:18px 0;padding:14px 18px}legend{font-size:13px;color:var(--muted);padding:0 6px}.wrap-cell{white-space:normal;overflow-wrap:anywhere;max-width:380px;min-width:160px}
 
 @media(max-width:760px){.sidebar-bottom{display:block;margin-top:12px;padding-top:0}.sidebar-bottom p{display:none}}
+.transfer-code{display:block;overflow-wrap:anywhere;white-space:normal;margin:12px 0}.scope select[multiple]{min-height:110px}.scope .form-grid>*,.main{min-width:0}.choices .choice input{width:auto;flex:0 0 auto}.choices .choice span{min-width:0;overflow-wrap:anywhere}.quiz-card .katex-display{overflow-x:auto;overflow-y:hidden}[hidden]{display:none!important}

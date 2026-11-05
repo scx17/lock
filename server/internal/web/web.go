@@ -85,6 +85,7 @@ func (w *Web) Handler() http.Handler {
 	admin.Handle("GET /{$}", w.auth(http.HandlerFunc(w.dashboard)))
 	w.questionRoutes(admin)
 	w.collectionRoutes(admin)
+	w.deviceRoutes(mux, admin)
 	guard := csrf.Protect(w.csrfKey, csrf.Secure(w.secure), csrf.HttpOnly(true), csrf.SameSite(csrf.SameSiteLaxMode), csrf.ErrorHandler(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		w.Logger.Warn("表单来源或防伪校验失败", "path", r.URL.Path, "reason", csrf.FailureReason(r))
 		http.Error(rw, "页面校验已过期，请刷新后重试", http.StatusForbidden)

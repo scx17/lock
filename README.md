@@ -6,7 +6,7 @@ Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面�
 
 已实现首次本机创建家长账号、登录退出、CSRF 校验、私有 SQLite 与内嵌页面，以及真实题库离线导入、来源／内容去重、课程目录核准、小题编辑发布撤回、可用池与储备容量。每天北京时间 06:00 的题源采集已接入，包含免费额度核对、断点续跑、完整响应归档、去重与储备入库。
 
-多设备管理和 Windows 锁屏正在按计划实施。具体进度见 [实施状态](docs/implementation-status.md)，当前运行包尚未提供完整锁屏能力。
+多设备后台、可选选题范围、四类判题、内嵌答题页和即时／定时提醒已实现，并用两台模拟设备完成联调。Windows 锁屏客户端尚未接入；后台操作不能替代真实 Windows 服务的执行。具体进度见 [实施状态](docs/implementation-status.md)。
 
 ## 从源码运行
 
@@ -19,6 +19,10 @@ go run ./cmd/quizlock-server --config config.example.json --data-dir ../runtime/
 ```
 
 浏览器打开 <http://127.0.0.1:8765>，首次在本机创建账号。没有默认密码。配置文件中的相对路径按配置文件所在目录解析，命令行路径按启动时目录解析，最终转换为绝对路径。
+
+在“设备管理”中生成十分钟有效的一次性登记凭据。新设备默认持续停用；设备端确认本地管理密码已配置，且选题范围至少有两道已审核发布的小题后，才允许明确启用。可按年级、科目、教材、册次、题型及单课／课程闭区间预览和保存，多组范围取并集，普通策略在下一周期生效。“提醒”按设备分别记录下发与实际展示，发送后五分钟过期，持续停用时仍可接收。
+
+设备 API 与后续 Windows 本机通信约定见 [OpenAPI](docs/contracts/device-api.openapi.yaml) 和 [IPC 契约](docs/contracts/windows-ipc.md)。网页显示通过不授予解锁权限；Windows 服务必须使用独立设备凭据核对本轮状态。
 
 服务停止时，可先导入已有批次，再启动同一数据目录：
 
@@ -43,10 +47,12 @@ go run ./cmd/quizlock-server collect-now --config config.example.json --data-dir
 ## 发布后端
 
 ```powershell
-powershell -NoProfile -File scripts/publish-server.ps1 -Version 0.3.0-dev
+powershell -NoProfile -File scripts/publish-server.ps1 -Version 0.4.0-dev
 ```
 
 产物位于 `output/server/windows-amd64/quizlock-server.exe` 与 `output/server/linux-amd64/quizlock-server`，这些构建文件不提交到源码仓库。页面和静态资源内嵌于程序，程序可在其他工作目录启动。
+
+开发环境安装 Python Playwright 与 Microsoft Edge 后，可从仓库根目录运行 `python scripts/smoke-web.py` 验证原管理页面，运行 `python scripts/smoke-devices.py` 验证设备、四类答题、公式及提醒。两者使用独立临时数据库；测试夹具不会写入正式题库。截图和日志位于忽略的 `output/` 中，部署后端不需要这些开发依赖。
 
 跨机监听必须配置 `--tls-cert` 和 `--tls-key`；本机调试默认监听回环地址。首次账号设置只允许从本机回环地址访问。账号、设备凭据、会话密钥、运行数据库和日志保存在私有数据目录；Web 静态目录不公开这些文件。
 

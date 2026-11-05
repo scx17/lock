@@ -1,0 +1,4 @@
+KaTeX 0.16.25
+Source: https://registry.npmjs.org/katex/-/katex-0.16.25.tgz
+Integrity: sha512-woHRUZ/iF23GBP1dkDQMh1QBad9dmr8/PAwNA54VrSOVYgI12MAcE14TqnDdQOdzyEonGzMepYnqBMYdsoAr8Q==
+CSS: keep WOFF2 font sources for supported browsers.

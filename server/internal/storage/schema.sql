@@ -171,3 +171,91 @@ CREATE TABLE IF NOT EXISTS collection_requests (
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS collection_request_day ON collection_requests(quota_date,state);
+
+CREATE TABLE IF NOT EXISTS device_invitations (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    code_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS devices (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    desired_mode TEXT NOT NULL DEFAULT 'suspended',
+    actual_mode TEXT NOT NULL DEFAULT 'unknown',
+    suspension_id TEXT NOT NULL,
+    control_revision INTEGER NOT NULL DEFAULT 0,
+    executed_revision INTEGER NOT NULL DEFAULT 0,
+    policy_version INTEGER NOT NULL DEFAULT 1,
+    received_version INTEGER NOT NULL DEFAULT 0,
+    applied_version INTEGER NOT NULL DEFAULT 0,
+    local_sequence INTEGER NOT NULL DEFAULT 0,
+    password_ready INTEGER NOT NULL DEFAULT 0,
+    cycle_id TEXT NOT NULL DEFAULT '',
+    phase TEXT NOT NULL DEFAULT 'NotReady',
+    last_seen TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS device_policies (
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    version INTEGER NOT NULL,
+    policy_json TEXT NOT NULL,
+    PRIMARY KEY(device_id,version)
+);
+CREATE TABLE IF NOT EXISTS device_commands (
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    operation_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    suspension_id TEXT NOT NULL,
+    expected_suspension_id TEXT NOT NULL,
+    request_json TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    PRIMARY KEY(device_id,operation_id),
+    UNIQUE(device_id,revision)
+);
+CREATE TABLE IF NOT EXISTS device_events (
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    event_id TEXT NOT NULL,
+    sequence INTEGER NOT NULL,
+    event_json TEXT NOT NULL,
+    PRIMARY KEY(device_id,event_id),
+    UNIQUE(device_id,sequence)
+);
+CREATE TABLE IF NOT EXISTS quiz_sessions (
+    id TEXT PRIMARY KEY,
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    cycle_id TEXT NOT NULL,
+    policy_version INTEGER NOT NULL,
+    token TEXT NOT NULL UNIQUE,
+    pool_json TEXT NOT NULL,
+    assignment_id TEXT NOT NULL,
+    question_index INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'active',
+    created_at TEXT NOT NULL,
+    UNIQUE(device_id,cycle_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS quiz_device_active ON quiz_sessions(device_id) WHERE state IN ('active','passed');
+CREATE TABLE IF NOT EXISTS quiz_answers (
+    session_id TEXT NOT NULL REFERENCES quiz_sessions(id),
+    request_id TEXT NOT NULL,
+    request_json TEXT NOT NULL,
+    response_json TEXT NOT NULL,
+    PRIMARY KEY(session_id,request_id)
+);
+CREATE TABLE IF NOT EXISTS reminders (
+    id TEXT PRIMARY KEY,
+    content TEXT NOT NULL,
+    send_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reminder_deliveries (
+    id TEXT PRIMARY KEY,
+    reminder_id TEXT NOT NULL REFERENCES reminders(id),
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    state TEXT NOT NULL DEFAULT 'pending',
+    delivered_at TEXT NOT NULL DEFAULT '',
+    displayed_at TEXT NOT NULL DEFAULT '',
+    UNIQUE(reminder_id,device_id)
+);
