@@ -2,6 +2,8 @@ package integration_test
 
 import (
 	"bytes"
+	"crypto/ed25519"
+	"crypto/rand"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -15,6 +17,7 @@ import (
 	"time"
 
 	"quizlock.local/server/internal/device"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/quiz"
 	"quizlock.local/server/internal/reminder"
 	"quizlock.local/server/internal/testfixture"
@@ -30,6 +33,12 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	website.Licenses.Verifier = license.Verifier{PublicKey: publicKey}
+	website.Licenses.PrivateKey = privateKey
 	server := httptest.NewServer(website.Handler())
 	defer server.Close()
 	jar, _ := cookiejar.New(nil)
@@ -101,6 +110,9 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 		return result
 	}
 	a, b := register("设备 A"), register("设备 B")
+	call(http.DefaultClient, "GET", "/api/admin/licenses", a.Token, nil, nil, 401)
+	call(http.DefaultClient, "GET", "/api/device/catalog", a.Token, nil, nil, 403)
+	call(http.DefaultClient, "POST", "/api/device/lock-sessions", a.Token, map[string]any{"cycleId": "unlicensed", "policyVersion": 1}, nil, 403)
 	call(http.DefaultClient, "GET", "/api/admin/devices", a.Token, nil, nil, 401)
 	call(http.DefaultClient, "POST", "/api/device/sync", a.Token, map[string]any{"deviceId": b.Device.ID, "mode": "suspended"}, nil, 400)
 	policies := []quiz.Policy{
@@ -122,6 +134,10 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 	inputs := []device.SyncInput{}
 	for i, r := range []device.Registration{a, b} {
 		in := device.SyncInput{Mode: "suspended", SuspensionID: r.Device.SuspensionID, PasswordReady: true, ReceivedVersion: 2, Phase: "Exempt"}
+		machine := license.MachineHash(r.Device.ID)
+		var grant license.Issued
+		call(admin, "POST", "/api/admin/licenses", "", license.IssueInput{OperationID: "grant-" + r.Device.ID, MachineID: machine, Term: "perpetual"}, &grant, 200)
+		in.License = &license.Report{MachineID: machine, Code: grant.Code}
 		var synced device.SyncResult
 		call(http.DefaultClient, "POST", "/api/device/sync", r.Token, in, &synced, 200)
 		if synced.Policy.IntervalSeconds != policies[i].IntervalSeconds {
@@ -146,9 +162,24 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 	playToken := strings.TrimPrefix(sa.PlayURL, "/play/")
 	call(http.DefaultClient, "GET", "/api/admin/devices", playToken, nil, nil, 401)
 	call(http.DefaultClient, "GET", "/api/device/lock-sessions/"+sa.ID, playToken, nil, nil, 401)
+	call(http.DefaultClient, "GET", "/api/admin/mistakes", playToken, nil, nil, 401)
+	call(http.DefaultClient, "GET", "/api/admin/mistakes", a.Token, nil, nil, 401)
+	call(http.DefaultClient, "GET", "/api/device/catalog", playToken, nil, nil, 401)
+	call(http.DefaultClient, "GET", "/api/device/catalog", "", nil, nil, 401)
+	call(admin, "GET", "/api/device/catalog", "", nil, nil, 401)
+	call(http.DefaultClient, "GET", "/api/device/catalog?revision=bad", a.Token, nil, nil, 400)
+	call(http.DefaultClient, "GET", "/api/device/catalog?revision=-1", a.Token, nil, nil, 400)
+	privateBank := call(http.DefaultClient, "GET", "/api/device/catalog", a.Token, nil, nil, 200)
+	if !bytes.Contains(privateBank, []byte(`"answer"`)) {
+		t.Fatal("私有客户端题库没有离线判题所需答案")
+	}
+	call(http.DefaultClient, "POST", "/api/device/attempts", playToken, map[string]any{"items": []any{}}, nil, 401)
+	call(admin, "POST", "/api/device/attempts", "", map[string]any{"items": []any{}}, nil, 401)
+	call(http.DefaultClient, "POST", "/api/device/attempts", a.Token, map[string]any{"items": []any{}, "deviceId": b.Device.ID}, nil, 400)
+	call(http.DefaultClient, "POST", "/api/device/attempts", a.Token, map[string]any{"items": []any{}}, nil, 200)
 	var current quiz.View
 	raw := call(http.DefaultClient, "GET", "/api/quiz/current", playToken, nil, &current, 200)
-	for _, private := range []string{`"answer"`, `"sourceId"`, `"fingerprint"`, `"reviewed"`, `"pool"`} {
+	for _, private := range []string{`"answer"`, `"sourceId"`, `"fingerprint"`, `"reviewed"`, `"pool"`, `"weight"`, `"wrongAnswers"`, `"reviewLevel"`} {
 		if bytes.Contains(raw, []byte(private)) {
 			t.Fatal("公开题目泄露私有字段", private)
 		}
@@ -162,6 +193,19 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 	if next.AssignmentID != replay.AssignmentID || next.Question.ID == current.Question.ID {
 		t.Fatal("换题与幂等错误")
 	}
+	var statistics quiz.Statistics
+	call(admin, "GET", "/api/admin/mistakes?deviceId="+a.Device.ID, "", nil, &statistics, 200)
+	if statistics.Summary.Attempts != 1 || statistics.Summary.WrongAnswers != 1 || len(statistics.Items) != 1 || statistics.Items[0].QuestionID != current.Question.ID || statistics.Items[0].Weight != 3 {
+		t.Fatalf("HTTP 错题统计不正确或重复计数: %+v", statistics)
+	}
+	call(admin, "GET", "/api/admin/mistakes?deviceId="+b.Device.ID, "", nil, &statistics, 200)
+	if statistics.Summary.Attempts != 0 || len(statistics.Items) != 0 {
+		t.Fatal("设备错题统计串用")
+	}
+	call(admin, "GET", "/api/admin/mistakes?deviceId=missing", "", nil, nil, 404)
+	call(admin, "GET", "/api/admin/mistakes?page=bad", "", nil, nil, 400)
+	call(admin, "GET", "/api/admin/mistakes?page=0", "", nil, nil, 400)
+	call(admin, "GET", "/mistakes?deviceId=missing", "", nil, nil, 404)
 	policies[0].PolicyVersion = 2
 	policies[0].IntervalSeconds = 900
 	call(admin, "PUT", "/api/admin/devices/"+a.Device.ID+"/policy", "", policies[0], nil, 200)
@@ -183,6 +227,10 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 	call(http.DefaultClient, "POST", "/api/quiz/answers", playToken, correct, &current, 200)
 	if !current.Passed {
 		t.Fatal("明确正确答案未通过")
+	}
+	call(admin, "GET", "/api/admin/mistakes", "", nil, &statistics, 200)
+	if statistics.Summary.Attempts != 2 || statistics.Summary.WrongAnswers != 1 || statistics.Summary.WrongRate != 50 {
+		t.Fatal("正确答案未加入总作答数", statistics)
 	}
 	var passed quiz.Session
 	call(http.DefaultClient, "GET", "/api/device/lock-sessions/"+sa.ID, a.Token, nil, &passed, 200)
@@ -211,7 +259,7 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 	if len(syncA.Reminders) != 0 || syncA.Device.ActualMode != "enabled" || syncA.Device.CycleID != inputs[0].CycleID {
 		t.Fatal("提醒改变锁屏或重复展示")
 	}
-	for _, path := range []string{"/devices", "/devices/" + a.Device.ID, "/reminders"} {
+	for _, path := range []string{"/devices", "/devices/" + a.Device.ID, "/reminders", "/mistakes", "/mistakes?deviceId=" + a.Device.ID} {
 		response, err := admin.Get(server.URL + path)
 		if err != nil {
 			t.Fatal(err)
@@ -220,6 +268,9 @@ func TestTwoDevicesPolicyQuizControlAndReminders(t *testing.T) {
 		response.Body.Close()
 		if response.StatusCode != 200 || !bytes.Contains(body, []byte("</html>")) {
 			t.Fatalf("页面无法渲染 %s: %s", path, body)
+		}
+		if strings.HasPrefix(path, "/mistakes") && bytes.Contains(body, []byte("<script>window.fixtureInjected")) {
+			t.Fatal("错题题干未转义")
 		}
 	}
 }

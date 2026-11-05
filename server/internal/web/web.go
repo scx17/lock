@@ -13,12 +13,14 @@ import (
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
 	"quizlock.local/server/internal/collector"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/questions"
 	"quizlock.local/server/internal/storage"
 )
 
 type Web struct {
 	Collector *collector.Collector
+	Licenses  *license.Service
 	Store     *storage.Store
 	Logger    *slog.Logger
 	pages     *template.Template
@@ -63,7 +65,11 @@ func New(store *storage.Store, logger *slog.Logger, secure bool) (*Web, error) {
 	}
 	cookies := sessions.NewCookieStore(auth, encrypt)
 	cookies.Options = &sessions.Options{Path: "/", MaxAge: 12 * 60 * 60, HttpOnly: true, Secure: secure, SameSite: http.SameSiteLaxMode}
-	return &Web{Store: store, Logger: logger, pages: pages, cookies: cookies, csrfKey: csrfKey, secure: secure, failures: map[string]loginFailure{}}, nil
+	licensing, err := license.NewService(store, "")
+	if err != nil {
+		return nil, err
+	}
+	return &Web{Store: store, Licenses: licensing, Logger: logger, pages: pages, cookies: cookies, csrfKey: csrfKey, secure: secure, failures: map[string]loginFailure{}}, nil
 }
 
 func (w *Web) Handler() http.Handler {
@@ -86,6 +92,8 @@ func (w *Web) Handler() http.Handler {
 	w.questionRoutes(admin)
 	w.collectionRoutes(admin)
 	w.deviceRoutes(mux, admin)
+	w.statisticsRoutes(admin)
+	w.licenseRoutes(admin)
 	guard := csrf.Protect(w.csrfKey, csrf.Secure(w.secure), csrf.HttpOnly(true), csrf.SameSite(csrf.SameSiteLaxMode), csrf.ErrorHandler(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		w.Logger.Warn("表单来源或防伪校验失败", "path", r.URL.Path, "reason", csrf.FailureReason(r))
 		http.Error(rw, "页面校验已过期，请刷新后重试", http.StatusForbidden)

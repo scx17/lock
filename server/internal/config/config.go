@@ -11,12 +11,13 @@ import (
 )
 
 type Config struct {
-	Listen        string `json:"listen"`
-	DataDir       string `json:"dataDir"`
-	TLSCert       string `json:"tlsCert,omitempty"`
-	TLSKey        string `json:"tlsKey,omitempty"`
-	TizhuangKey   string `json:"tizhuangKeyFile,omitempty"`
-	ImportEnabled bool   `json:"importEnabled"`
+	Listen            string `json:"listen"`
+	DataDir           string `json:"dataDir"`
+	TLSCert           string `json:"tlsCert,omitempty"`
+	TLSKey            string `json:"tlsKey,omitempty"`
+	TizhuangKey       string `json:"tizhuangKeyFile,omitempty"`
+	LicensePrivateKey string `json:"licensePrivateKeyFile,omitempty"`
+	ImportEnabled     bool   `json:"importEnabled"`
 }
 
 func Defaults() Config {
@@ -57,7 +58,7 @@ func Load(args []string) (Config, error) {
 			if err != nil {
 				return cfg, err
 			}
-			for _, path := range []*string{&cfg.DataDir, &cfg.TLSCert, &cfg.TLSKey, &cfg.TizhuangKey} {
+			for _, path := range []*string{&cfg.DataDir, &cfg.TLSCert, &cfg.TLSKey, &cfg.TizhuangKey, &cfg.LicensePrivateKey} {
 				if *path != "" && !filepath.IsAbs(*path) {
 					*path = filepath.Join(filepath.Dir(absolute), *path)
 				}
@@ -73,6 +74,7 @@ func Load(args []string) (Config, error) {
 	flags.StringVar(&cfg.TLSCert, "tls-cert", cfg.TLSCert, "HTTPS 证书")
 	flags.StringVar(&cfg.TLSKey, "tls-key", cfg.TLSKey, "HTTPS 私钥")
 	flags.StringVar(&cfg.TizhuangKey, "tizhuang-key-file", cfg.TizhuangKey, "题源 Key 文件路径")
+	flags.StringVar(&cfg.LicensePrivateKey, "license-private-key-file", cfg.LicensePrivateKey, "授权签发私钥路径，留空只核验授权")
 	flags.BoolVar(&cfg.ImportEnabled, "import-enabled", cfg.ImportEnabled, "启用每日免费额度采集")
 	if err := flags.Parse(args); err != nil {
 		return cfg, err
@@ -97,7 +99,7 @@ func (c *Config) Validate() error {
 	if c.DataDir == "" {
 		return errors.New("数据目录不能为空")
 	}
-	for _, path := range []*string{&c.DataDir, &c.TLSCert, &c.TLSKey, &c.TizhuangKey} {
+	for _, path := range []*string{&c.DataDir, &c.TLSCert, &c.TLSKey, &c.TizhuangKey, &c.LicensePrivateKey} {
 		if *path != "" {
 			*path, err = filepath.Abs(*path)
 			if err != nil {

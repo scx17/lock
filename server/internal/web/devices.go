@@ -12,7 +12,9 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/gorilla/csrf"
+	"quizlock.local/server/internal/catalog"
 	"quizlock.local/server/internal/device"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/model"
 	"quizlock.local/server/internal/questions"
 	"quizlock.local/server/internal/quiz"
@@ -36,10 +38,16 @@ func (w *Web) apiResult(rw http.ResponseWriter, value any, err error) {
 		return
 	}
 	status := http.StatusBadRequest
+	if errors.Is(err, license.ErrRequired) {
+		writeJSON(rw, http.StatusForbidden, map[string]string{"error": err.Error(), "code": "license_required"})
+		return
+	}
 	if errors.Is(err, quiz.ErrNotFound) {
 		status = http.StatusNotFound
-	} else if errors.Is(err, quiz.ErrConflict) || errors.Is(err, quiz.ErrPool) {
+	} else if errors.Is(err, quiz.ErrConflict) || errors.Is(err, quiz.ErrPool) || errors.Is(err, license.ErrConflict) {
 		status = http.StatusConflict
+	} else if errors.Is(err, license.ErrIssuerUnavailable) {
+		status = http.StatusServiceUnavailable
 	}
 	writeJSON(rw, status, map[string]string{"error": err.Error()})
 }
@@ -62,6 +70,39 @@ func (w *Web) deviceAuth(next func(http.ResponseWriter, *http.Request, device.De
 	})
 }
 func (w *Web) deviceRoutes(public, admin *http.ServeMux) {
+	public.Handle("GET /api/device/catalog", w.deviceAuth(func(rw http.ResponseWriter, r *http.Request, d device.Device) {
+		if err := license.RequireDevice(r.Context(), w.Store.DB, d.ID, time.Now()); err != nil {
+			w.apiResult(rw, nil, err)
+			return
+		}
+		query := r.URL.Query()
+		revision, through := int64(0), int64(0)
+		var err error
+		if query.Get("revision") != "" {
+			revision, err = strconv.ParseInt(query.Get("revision"), 10, 64)
+		}
+		if err == nil && query.Get("through") != "" {
+			through, err = strconv.ParseInt(query.Get("through"), 10, 64)
+		}
+		if err != nil {
+			w.apiResult(rw, nil, errors.New("题库游标无效"))
+			return
+		}
+		value, err := catalog.Changes(r.Context(), w.Store, catalog.Cursor{Epoch: query.Get("epoch"), Revision: revision, Digest: query.Get("digest")}, through)
+		w.apiResult(rw, value, err)
+	}))
+	public.Handle("POST /api/device/attempts", w.deviceAuth(func(rw http.ResponseWriter, r *http.Request, d device.Device) {
+		var input struct {
+			Items []device.OfflineAttempt `json:"items"`
+		}
+		if err := decodeJSON(r, &input); err != nil {
+			w.apiResult(rw, nil, err)
+			return
+		}
+		service := device.Service{Store: w.Store}
+		value, err := service.UploadAttempts(r.Context(), d.ID, input.Items)
+		w.apiResult(rw, value, err)
+	}))
 	public.HandleFunc("POST /api/device/register", func(rw http.ResponseWriter, r *http.Request) {
 		var input struct {
 			Code string `json:"code"`
@@ -80,11 +121,15 @@ func (w *Web) deviceRoutes(public, admin *http.ServeMux) {
 			w.apiResult(rw, nil, err)
 			return
 		}
-		s := device.Service{Store: w.Store}
+		s := device.Service{Store: w.Store, LicenseVerifier: &w.Licenses.Verifier}
 		value, err := s.Sync(r.Context(), d.ID, input, time.Now())
 		w.apiResult(rw, value, err)
 	}))
 	public.Handle("POST /api/device/lock-sessions", w.deviceAuth(func(rw http.ResponseWriter, r *http.Request, d device.Device) {
+		if err := license.RequireDevice(r.Context(), w.Store.DB, d.ID, time.Now()); err != nil {
+			w.apiResult(rw, nil, err)
+			return
+		}
 		var input struct {
 			CycleID       string `json:"cycleId"`
 			PolicyVersion int64  `json:"policyVersion"`
@@ -522,5 +567,8 @@ func (w *Web) play(rw http.ResponseWriter, r *http.Request) {
 	}
 	rw.Header().Set("Referrer-Policy", "no-referrer")
 	rw.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'")
-	w.render(rw, r, "play", pageData{Title: "答题时间", Data: struct{ Token string }{r.PathValue("token")}})
+	w.render(rw, r, "play", pageData{Title: "答题时间", Data: struct {
+		Token   string
+		Offline bool
+	}{r.PathValue("token"), false}})
 }

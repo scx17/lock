@@ -2,5 +2,6 @@
   "listen": "127.0.0.1:8765",
   "dataDir": "./data",
   "tizhuangKeyFile": "./tizhuang-api-key.txt",
+  "licensePrivateKeyFile": "",
   "importEnabled": true
 }

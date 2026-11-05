@@ -17,6 +17,7 @@ import (
 	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/config"
 	"quizlock.local/server/internal/importer"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/storage"
 )
 
@@ -28,6 +29,21 @@ func main() {
 		return
 	}
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	if len(os.Args) > 1 && os.Args[1] == "license-keygen" {
+		flags := flag.NewFlagSet("license-keygen", flag.ContinueOnError)
+		privatePath := flags.String("private-key-file", "", "私有签发密钥路径")
+		publicPath := flags.String("public-key-file", "", "构建公钥输出路径")
+		err := flags.Parse(os.Args[2:])
+		if err == nil {
+			err = license.PrepareKeys(*privatePath, *publicPath)
+		}
+		if err != nil {
+			logger.Error("授权密钥准备失败", "error", err)
+			os.Exit(1)
+		}
+		fmt.Println("授权密钥已准备，私钥未输出。请使用固定公钥重新构建客户端与服务端。")
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "import-batch" {
 		if err := importBatch(os.Args[2:]); err != nil {
 			logger.Error("导入失败", "error", err)

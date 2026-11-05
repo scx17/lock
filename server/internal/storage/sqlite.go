@@ -23,20 +23,41 @@ type Store struct {
 	DataDir string
 }
 
-func Open(dataDir string) (*Store, error) {
-	if err := os.MkdirAll(dataDir, 0700); err != nil {
+func OpenSQLite(filename string) (*sql.DB, error) {
+	if err := os.MkdirAll(filepath.Dir(filename), 0700); err != nil {
 		return nil, err
 	}
-	db, err := sql.Open("sqlite", filepath.Join(dataDir, "quizlock.sqlite3"))
+	db, err := sql.Open("sqlite", filename)
 	if err != nil {
 		return nil, err
 	}
-	// 单连接串行事务足以服务家庭设备；网络请求不能持有数据库事务。
 	db.SetMaxOpenConns(1)
-	for _, statement := range []string{"PRAGMA journal_mode=WAL", "PRAGMA foreign_keys=ON", "PRAGMA busy_timeout=5000", schema} {
+	for _, statement := range []string{"PRAGMA journal_mode=WAL", "PRAGMA foreign_keys=ON", "PRAGMA busy_timeout=5000"} {
 		if _, err := db.Exec(statement); err != nil {
 			db.Close()
 			return nil, err
+		}
+	}
+	return db, nil
+}
+
+func Open(dataDir string) (*Store, error) {
+	db, err := OpenSQLite(filepath.Join(dataDir, "quizlock.sqlite3"))
+	if err != nil {
+		return nil, err
+	}
+	if _, err := db.Exec(schema); err != nil {
+		db.Close()
+		return nil, err
+	}
+
+	for _, table := range []string{"questions", "question_lessons", "textbooks", "lessons"} {
+		for _, operation := range []string{"INSERT", "UPDATE", "DELETE"} {
+			statement := fmt.Sprintf("CREATE TRIGGER IF NOT EXISTS catalog_%s_%s AFTER %s ON %s BEGIN UPDATE client_catalog_state SET generation=generation+1 WHERE id=1; END", table, operation, operation, table)
+			if _, err := db.Exec(statement); err != nil {
+				db.Close()
+				return nil, err
+			}
 		}
 	}
 	store := &Store{DB: db, DataDir: dataDir}

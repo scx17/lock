@@ -12,6 +12,8 @@ import (
 	"github.com/gofrs/flock"
 	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/config"
+	"quizlock.local/server/internal/license"
+	"quizlock.local/server/internal/starter"
 	"quizlock.local/server/internal/storage"
 	"quizlock.local/server/internal/web"
 )
@@ -31,7 +33,14 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 		return err
 	}
 	defer store.Close()
+	if err := starter.Import(ctx, store); err != nil {
+		return err
+	}
 	website, err := web.New(store, logger, cfg.TLSCert != "")
+	if err != nil {
+		return err
+	}
+	website.Licenses, err = license.NewService(store, cfg.LicensePrivateKey)
 	if err != nil {
 		return err
 	}

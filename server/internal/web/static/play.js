@@ -31,7 +31,15 @@ function show(view, wrong = false) {
     pending = undefined;
     answerFields.replaceChildren();
     retry.hidden = true;
-    answerForm.hidden = view.passed;
+    answerForm.hidden = view.passed || view.lockOnly;
+    if (view.lockOnly) {
+        document.querySelector("#quiz h1").textContent = "本设备已锁定";
+        document.getElementById("quiz-instructions").textContent = "本轮不出题，请使用管理密码或由后台解锁。";
+        document.getElementById("prompt").textContent = "请使用管理密码或由后台解锁";
+        status.textContent = view.message;
+        submit.disabled = true;
+        return;
+    }
     if (view.passed) {
         document.getElementById("prompt").textContent = "回答正确！";
         status.textContent = "本轮已通过，请等待设备确认并恢复桌面。";
@@ -103,7 +111,20 @@ answerForm.addEventListener("submit", async event => {
         status.textContent = `${error.message} 可重试同一提交，或重新加载当前题。`;
         if (error.status === 409 || error.status === 404) { pending = undefined; }
         retry.hidden = false;
-    } finally { busy = false; submit.disabled = current?.passed ?? true; }
+    } finally { busy = false; submit.disabled = !current || current.passed || current.lockOnly; }
 });
 retry.addEventListener("click", load);
 load();
+
+if (quiz.dataset.offlineClient === "true") {
+    const updateClientInfo = async () => {
+        try {
+            const response = await fetch("/api/client/info", {cache: "no-store"});
+            if (!response.ok) return;
+            const info = await response.json();
+            document.getElementById("client-info").textContent = `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 本地题库 ${info.questionCount} 道 · 每轮 ${info.intervalSeconds} 秒`;
+        } catch { }
+    };
+    updateClientInfo();
+    setInterval(updateClientInfo, 5000);
+}

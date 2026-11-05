@@ -70,7 +70,8 @@ def main() -> None:
                     page.locator('input[name="password"]').fill(password)
                     page.get_by_role("button", name="进入管理台").click()
                     page.wait_for_url(address + "/")
-                    assert "199" in page.locator("main").inner_text()
+                    starter_count = len(json.loads((ROOT / "server/internal/starter/questions.json").read_text(encoding="utf-8")))
+                    assert str(199 + starter_count) in page.locator("main").inner_text()
                     page.screenshot(path=str(output / "dashboard-desktop.png"))
                     page.locator('nav a[href="/questions"]').click()
                     assert page.locator("tbody tr").count() == 30

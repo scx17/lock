@@ -32,3 +32,18 @@ M0 实际检出后确认，原计划中从 API 响应读取的 `ebe28...` 应记
 构建使用 Release／x64、MSBuild 16.11，以及 `TargetFrameworkRootPath` 指向本地引用程序集包的 `build` 目录。上游 Service、Runtime、Client 均已编译成功。混合依赖需要先用 NuGet 还原 packages.config，再用 MSBuild `/restore` 还原 PackageReference；仅还原前者会缺少 NAudio 和 Windows SDK Contracts。
 
 Runtime 构建提示 `Integrity module not included`，当前没有安装服务、运行锁屏或验证该模块。完整解决方案的安装工程还需要 WiX 3.11 或更新版，不能把当前可执行文件构建写成安装包验收完成。
+
+## 离线客户端运行依赖
+
+0.6.0-dev构建额外内嵌 `server/internal/license/public-key.txt` 的固定发行公钥；授权签发私钥不属于构建输入或运行包。初始化与部署说明见 `docs/licensing-setup.md`。浏览器测试自动准备临时密钥和测试程序，避免使用正式私钥；Windows原生桥接继续使用原有.NET Framework 4.8工具链。
+
+`scripts/publish-client.ps1` 从固定SEB提交创建独立副本，构建修改后的Service、Browser、Client、Runtime、原生桥接与助手；当前采用ZIP和管理员PowerShell安装，不依赖WiX。源码接入及包内容见 `client/README.md`。
+
+CEF的 `CefSharp.Core.Runtime.dll` 实际依赖 `MSVCP140.dll`、`VCRUNTIME140.dll` 和 `VCRUNTIME140_1.dll`，因此安装包附带完整微软VC++ x64离线安装程序，目标机器无需临时下载。
+
+- 下载来源：<https://aka.ms/vc14/vc_redist.x64.exe>，仅在构建机准备，不在客户端安装时下载。
+- 本轮固定版本：`14.51.36247.0`，文件大小 `18731856` 字节。
+- SHA-256：`843068991DAAA1F73AD9F6239BCE4D0F6A07A51F18C37EA2A867E9BECA71295C`。
+- 默认位置：`%LOCALAPPDATA%\QuizLock\tools\vc-redist-x64\vc_redist.x64.exe`；也可传 `-VCRedistPath`。
+- 已观察 `Get-AuthenticodeSignature` 为 `Valid`，发布者为Microsoft Corporation；构建时校验签名和固定摘要，客户端离线只需核对固定摘要。
+- 本机未执行该安装程序。真实干净系统安装及重启要求仍待专用Windows环境验证。

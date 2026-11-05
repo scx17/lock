@@ -221,7 +221,7 @@ func PreviewPolicy(ctx context.Context, db Reader, policy Policy) (Preview, erro
 	for i, q := range pool {
 		result.Kinds[q.Kind]++
 		if i < 5 {
-			result.Questions = append(result.Questions, project(q))
+			result.Questions = append(result.Questions, Project(q))
 		}
 	}
 	return result, nil

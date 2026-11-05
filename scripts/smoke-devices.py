@@ -1,8 +1,9 @@
-"""在临时数据目录验证两台模拟设备、四类答题和提醒页面。"""
+"""在临时数据目录验证两台模拟设备、四类答题、提醒和错题统计。"""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -15,6 +16,7 @@ import time
 import urllib.request
 
 from playwright.sync_api import expect, sync_playwright
+from smoke_support import prepare_test_programs
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +53,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=ROOT / "output/server/windows-amd64/quizlock-server.exe")
     parser.add_argument("--port", type=int, default=18766)
+    parser.add_argument("--license-private-key", type=Path, help="测试程序对应的临时发行私钥；留空自动构建测试程序")
     args = parser.parse_args()
     output = ROOT / "output/smoke-devices"
     output.mkdir(parents=True, exist_ok=True)
@@ -58,8 +61,11 @@ def main() -> None:
     runtime.mkdir(parents=True, exist_ok=True)
     address = f"http://127.0.0.1:{args.port}"
     with tempfile.TemporaryDirectory(prefix="state-", dir=runtime) as directory:
+        binary, private = args.binary.resolve(), args.license_private_key
+        if private is None:
+            binary, _, private = prepare_test_programs(directory)
         with (output / "server.log").open("wb") as log:
-            process = subprocess.Popen([str(args.binary.resolve()), "--listen", f"127.0.0.1:{args.port}", "--data-dir", directory, "--import-enabled=false"], stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
+            process = subprocess.Popen([str(binary), "--listen", f"127.0.0.1:{args.port}", "--data-dir", directory, "--license-private-key-file", str(private), "--import-enabled=false"], stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
             try:
                 for _ in range(70):
                     try:
@@ -124,6 +130,9 @@ def main() -> None:
                     for registered in (a, b):
                         did = registered["device"]["id"]
                         inputs[did] = {"mode": "suspended", "suspensionId": registered["device"]["suspensionId"], "executedControlRevision": 0, "receivedPolicyVersion": 1, "appliedPolicyVersion": 0, "passwordReady": True, "phase": "Exempt"}
+                        machine = hashlib.sha256(did.encode()).hexdigest()
+                        grant = api("POST", "/api/admin/licenses", {"operationId": "grant-" + did, "machineId": machine, "term": "perpetual"})
+                        inputs[did]["license"] = {"machineId": machine, "code": grant["code"]}
                         api("POST", "/api/device/sync", inputs[did], registered["token"])
                     page.goto(address + "/devices/" + aid)
                     page.locator('[data-field="lessonMode"]').select_option("range")
@@ -157,7 +166,7 @@ def main() -> None:
                     play = context.new_page()
                     version = 2
                     for kind in ("single_choice", "multiple_choice", "true_false", "short_text"):
-                        saved = api("PUT", f"/api/admin/devices/{aid}/policy", {"intervalSeconds": 300, "policyVersion": version, "questionScopes": [{"kinds": [kind]}]})
+                        saved = api("PUT", f"/api/admin/devices/{aid}/policy", {"intervalSeconds": 300, "policyVersion": version, "questionScopes": [{"kinds": [kind], "textbookIds": [1001]}]})
                         version = saved["policy"]["policyVersion"]
                         inputs[aid].update(receivedPolicyVersion=version, appliedPolicyVersion=version, cycleId="browser-" + kind)
                         api("POST", "/api/device/sync", inputs[aid], a["token"])
@@ -215,13 +224,37 @@ def main() -> None:
                     page.set_viewport_size({"width": 390, "height": 844})
                     assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
                     page.screenshot(path=str(output / "reminders-mobile.png"), full_page=True, caret="initial")
+                    statistics = api("GET", "/api/admin/mistakes")
+                    assert statistics["summary"]["attempts"] == 8
+                    assert statistics["summary"]["wrongAnswers"] == 4
+                    assert statistics["summary"]["wrongRate"] == 50
+                    assert statistics["summary"]["wrongQuestions"] == 4
+                    assert all(item["weight"] == 3 and item["deviceId"] == aid for item in statistics["items"])
+                    page.set_viewport_size({"width": 1440, "height": 1000})
+                    page.goto(address + "/mistakes")
+                    assert page.locator("tbody tr").count() == 4
+                    assert not page.evaluate("Boolean(window.fixtureInjected)")
+                    page.screenshot(path=str(output / "mistakes-desktop.png"), full_page=True, caret="initial")
+                    page.locator('select[name="deviceId"]').select_option(bid)
+                    page.get_by_role("button", name="查看统计").click()
+                    expect(page.locator(".empty")).to_contain_text("还没有错题")
+                    page.screenshot(path=str(output / "mistakes-empty.png"), full_page=True, caret="initial")
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+                    page.screenshot(path=str(output / "mistakes-empty-mobile.png"), full_page=True, caret="initial")
+                    page.locator('select[name="deviceId"]').select_option(aid)
+                    page.get_by_role("button", name="查看统计").click()
+                    assert page.locator("tbody tr").count() == 4
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+                    page.screenshot(path=str(output / "mistakes-mobile.png"), full_page=True, caret="initial")
                     for path, name in ((f"/devices/{aid}", "device-policy-mobile"), ("/devices", "devices-mobile")):
                         page.goto(address + path)
                         assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
                         page.screenshot(path=str(output / (name + ".png")), full_page=True, caret="initial")
                     assert not errors, errors
                     browser.close()
-                print(json.dumps({"two_devices": "passed", "four_quiz_kinds": "passed", "wrong_replacement": "passed", "local_katex": "passed", "reminder_display": "passed", "mobile_overflow": False, "page_errors": errors, "screenshots": str(output)}, ensure_ascii=False))
+                print(json.dumps({"two_devices": "passed", "four_quiz_kinds": "passed", "wrong_replacement": "passed", "local_katex": "passed", "reminder_display": "passed", "mistake_statistics": "passed", "device_statistics_filter": "passed", "mobile_overflow": False, "page_errors": errors, "screenshots": str(output)}, ensure_ascii=False))
             finally:
                 process.terminate()
                 process.wait(timeout=10)

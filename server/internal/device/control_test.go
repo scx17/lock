@@ -71,8 +71,30 @@ func TestRegistrationAndPolicyVersionsRemainIndependent(t *testing.T) {
 	if _, err := store.DB.Exec("UPDATE questions SET status='withdrawn'"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Command(ctx, a.Device.ID, device.CommandInput{OperationID: "empty", Kind: "enable", SuspensionID: a.Device.SuspensionID}); !errors.Is(err, quiz.ErrPool) {
-		t.Fatal("题池不足仍可启用", err)
+	if _, err := s.Command(ctx, a.Device.ID, device.CommandInput{OperationID: "empty", Kind: "enable", SuspensionID: a.Device.SuspensionID}); err != nil {
+		t.Fatal("无题设备不能启用无题锁屏", err)
+	}
+}
+
+func TestForceSuspendIgnoresLicensePasswordAndStaleControlVersion(t *testing.T) {
+	store := testfixture.Questions(t)
+	s := device.Service{Store: store}
+	ctx := context.Background()
+	invite, err := s.Invite(ctx, "无条件解锁", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	registered, err := s.Register(ctx, invite.Code, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := s.Command(ctx, registered.Device.ID, device.CommandInput{OperationID: "force-1", Kind: "suspend", ControlRevision: 999})
+	if err != nil {
+		t.Fatal("未授权且密码未知时不能解锁", err)
+	}
+	second, err := s.Command(ctx, registered.Device.ID, device.CommandInput{OperationID: "force-2", Kind: "suspend", ControlRevision: 0})
+	if err != nil || second.Revision != first.Revision+1 {
+		t.Fatal("旧页面版本阻止解锁", second, err)
 	}
 }
 

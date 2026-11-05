@@ -1,0 +1,10 @@
+[
+  {"id":"builtin-math-001","subjectId":2,"kind":"single_choice","prompt":"计算 8 + 7，结果是多少？","options":[{"id":"A","text":"14"},{"id":"B","text":"15"},{"id":"C","text":"16"}],"answer":{"choiceIds":["B"],"ignoreCase":false,"normalizeWidth":false}},
+  {"id":"builtin-math-002","subjectId":2,"kind":"single_choice","prompt":"计算 36 - 9，结果是多少？","options":[{"id":"A","text":"27"},{"id":"B","text":"28"},{"id":"C","text":"29"}],"answer":{"choiceIds":["A"],"ignoreCase":false,"normalizeWidth":false}},
+  {"id":"builtin-math-003","subjectId":2,"kind":"multiple_choice","prompt":"下面哪些算式的结果等于 12？请选择所有正确选项。","options":[{"id":"A","text":"6 + 6"},{"id":"B","text":"3 × 4"},{"id":"C","text":"15 - 4"}],"answer":{"choiceIds":["A","B"],"ignoreCase":false,"normalizeWidth":false}},
+  {"id":"builtin-math-004","subjectId":2,"kind":"multiple_choice","prompt":"下面哪些算式的结果等于 20？请选择所有正确选项。","options":[{"id":"A","text":"4 × 5"},{"id":"B","text":"28 - 8"},{"id":"C","text":"9 + 9"}],"answer":{"choiceIds":["A","B"],"ignoreCase":false,"normalizeWidth":false}},
+  {"id":"builtin-math-005","subjectId":2,"kind":"true_false","prompt":"判断：7 × 6 = 42。","options":[{"id":"T","text":"正确"},{"id":"F","text":"错误"}],"answer":{"choiceIds":["T"],"ignoreCase":false,"normalizeWidth":false}},
+  {"id":"builtin-math-006","subjectId":2,"kind":"true_false","prompt":"判断：48 ÷ 6 = 7。","options":[{"id":"T","text":"正确"},{"id":"F","text":"错误"}],"answer":{"choiceIds":["F"],"ignoreCase":false,"normalizeWidth":false}},
+  {"id":"builtin-math-007","subjectId":2,"kind":"short_text","prompt":"计算 9 × 4 =（ ），请填写数字。","answer":{"blanks":[["36"]],"ignoreCase":false,"normalizeWidth":true}},
+  {"id":"builtin-math-008","subjectId":2,"kind":"short_text","prompt":"按顺序填写：24 ÷ 3 =（ ），56 ÷ 7 =（ ）。","answer":{"blanks":[["8"],["8"]],"ignoreCase":false,"normalizeWidth":true}}
+]

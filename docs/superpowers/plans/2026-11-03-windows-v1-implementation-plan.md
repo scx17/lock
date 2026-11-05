@@ -4,13 +4,15 @@
 
 本计划接续[技术方案与数据基线](./2026-11-03-windows-v1-design-and-roadmap.md)。本文件负责实施顺序、任务、交付和验收，技术方案负责产品行为与边界。里程碑统一按本文件的 `M0`～`M7` 编号；旧的 `M0`～`M5` 概述已同步替换，不维护两套执行顺序。
 
+2026-11-04增补：用户要求首次启动完全离线、安装包自带已审核题库，默认300秒／全库，联网自动增量更新及后台设备状态。M5按[离线客户端计划](./2026-11-04-offline-client.md)实现；代码、编译及模拟验证不等待专用Windows环境，真实桌面验收仍需该环境，不在日常桌面锁屏。
+
 ## 1. 交付目标与固定范围
 
 第一版交付一个 Go 后端，以及复用 SEB 的 Windows 客户端。后端先形成可独立运行的题库产品，再接入多设备答题和 Windows 锁屏。
 
 - 后端使用 Go、SQLite、内嵌管理页与答题页，提供 Windows x64、Linux x64 运行包；部署机器无需安装语言运行时或独立数据库。
 - Windows 复用 SEB `v3.10.3` 的 C#／WPF／.NET Framework 4.8 底座；管理员部署，普通受管账号使用。
-- 每台设备独立配置间隔和题目范围。科目、教材、上下册、课次和题型均可不选，未指定的项不限制，最终随机抽题；课次支持单课和包含首尾的课程区间。示例间隔为 300 秒；答对后恢复桌面，再从零计时；答错换题。
+- 每台设备独立配置间隔和题目范围，默认300秒、全库。科目、教材、上下册、课次和题型均可不选，未指定项不限；课次支持单课和包含首尾的课程区间。答对后恢复桌面再从零计时，答错换题，错题提高抽中权重。安装包内置8道已核对的自编基础题，首次启动即可离线判题与循环，联网后自动增量更新并补报作答。
 - 本地管理密码正确或后台永久解锁，均解除当前锁定并持续停用定时锁屏。断网、重启、普通策略更新不取消停用；后台明确重新启用后才从零计时。
 - 提醒支持指定内容、立即发送、指定日期时间发送。提醒独立于锁屏启停，在答题界面内关闭提醒不能解除锁屏。
 - 后端每天北京时间 `06:00` 开始采集二至六年级，以用完当天免费 200 条题源额度为目标；已有扣额时只补剩余量。默认每年级上下册各 20，语文、数学每科每册各 10，先补课程缺口，再继续采集储备；来源身份和本地内容全库去重。
@@ -61,7 +63,7 @@ M0 实际 checkout 已确认标签 commit 为 `ebe28a2553894a5f67d8c69175679f4ca
 | M6 恢复与多设备联调 | 3～5 日 | M3、M5 | 可持续运行的 Windows 测试版 | 故障、重启、旧命令、Home／Pro 与第二台设备验收通过 |
 | M7 发布与试运行 | 2～3 日 | M6 | 客户端安装包、两平台后端包、运维说明 | 干净系统部署、备份恢复和至少 48 小时试运行通过 |
 
-默认按表中顺序实施。M3 不依赖 Windows 锁屏，优先交付，使后台尽早积累题目。M0 的 Go 验证通过后可以开始 M1；如果 Windows 验证尚未完成，M1～M4 仍可推进，但 M5 必须等待 Windows 验证通过。
+默认按表中顺序实施。M3不依赖Windows锁屏，优先积累题目。M0的Go验证通过后可开始M1；Windows真实桌面环境尚未具备时，M5代码与模拟验证继续推进，其真实桌面验收必须等待M0的Windows恢复验证通过。
 
 ```mermaid
 flowchart LR
@@ -204,16 +206,16 @@ M2 结束时能人工整理和发布真实题目；M3 结束时后端能独立�
 
 ### M5：Windows 单设备答题锁屏闭环
 
-入口：M0 的 Windows 验证和 M4 接口验收通过，先在可恢复环境使用普通受管账号。
+代码入口：M4接口已验证；真实锁屏入口：M0的Windows恢复验证通过，在可恢复专用环境使用普通受管账号。
 
 | 任务 | 实施内容 | 主要文件与职责 |
 | --- | --- | --- |
-| M5.1 | 在已有 SEB 服务内加入计时、持久状态和协调入口；使用排除休眠的经过时间，保存周期及恢复授权 | `client/SafeExamBrowser.Service/ServiceController.cs`、`client/SafeExamBrowser.Service/Scheduling/IntervalScheduler.cs`、`client/SafeExamBrowser.Service/Scheduling/CycleStateStore.cs` |
-| M5.2 | 接入后台同步、当前轮通过状态查询、停用事件补报和控制幂等；将本地密码停用先原子保存 | `client/SafeExamBrowser.Service/Scheduling/DeviceSyncClient.cs`、`client/SafeExamBrowser.Service/Scheduling/DeviceControlHandler.cs` |
-| M5.3 | 创建用户会话助手，绑定受管 SID 与会话，启动 SEB 并确认恢复；扩展既有通信契约，不增加第二套守护服务 | `client/QuizLock.Agent/QuizLock.Agent.csproj`、`client/QuizLock.Agent/Program.cs`、`client/SafeExamBrowser.Communication.Contracts/QuizLock/CycleMessage.cs` |
-| M5.4 | 将 Ctrl+Q 接入服务验证，明确提示密码正确将停止后续定时锁屏；封闭 Quit URL、配置重载和未授权退出入口 | `client/SafeExamBrowser.Client/Responsibilities/ShellResponsibility.cs`、`client/SafeExamBrowser.Client/Responsibilities/BrowserResponsibility.cs` |
-| M5.5 | 普通桌面由助手显示提醒，答题期间由 SEB 当前桌面上的原生窗口显示；通过现有 IPC 接收并回执 | `client/QuizLock.Agent/ReminderWindow.xaml`、`client/QuizLock.Agent/ReminderWindow.xaml.cs`、`client/SafeExamBrowser.UserInterface.Desktop/Windows/ReminderWindow.xaml`、`client/SafeExamBrowser.UserInterface.Desktop/Windows/ReminderWindow.xaml.cs` |
-| M5.6 | 补齐服务、通信、UI 的项目引用与生命周期接入，运行相关现有测试并记录一次真实闭环 | `client/SafeExamBrowser.Service.UnitTests/QuizLockCycleTests.cs`、`docs/validation/M5-windows-cycle.md`；实际受影响项目文件一并纳入交付清单 |
+| M5.1 | 单一SEB服务托管本地引擎，排除休眠计时、原子状态、离线题库与授权 | `server/internal/offline`、`server/cmd/quizlock-client/main.go`、`client/QuizLock.Windows/ServiceRuntime.cs` |
+| M5.2 | 独立心跳、题库增量与补报循环；本机真实判题，原子保存密码停用与控制版本 | `server/internal/offline/sync.go`、`server/internal/catalog/catalog.go`、`server/internal/device/offline.go` |
+| M5.3 | 受管SID会话助手、SYSTEM身份验证与原SEB通信扩展，不增第二套守护服务 | `client/QuizLock.Agent/Program.cs`、`client/QuizLock.Windows/SessionAgent.cs`、`client/Communication` |
+| M5.4 | Ctrl+Q原生密码、受保护配置及授权退出；关闭重载与外部恢复入口 | `scripts/patch-seb.py`、`client/QuizLock.Windows/ControlClient.cs`、`client/QuizLock.Windows/ProfileWriter.cs` |
+| M5.5 | 普通及答题桌面原生提醒、实际展示回执 | `client/QuizLock.Windows/ReminderWindow.cs`、`client/QuizLock.Windows/QuizSession.cs` |
+| M5.6 | 构建修改后的服务及Runtime／Client；原生身份与配置映射、浏览器离线闭环及开发包 | `scripts/publish-client.ps1`、`client/QuizLock.Windows.Tests/Program.cs`、`scripts/smoke-offline.py`、`docs/validation/M5-offline-client.md` |
 
 验收：
 
@@ -265,7 +267,7 @@ M2 结束时能人工整理和发布真实题目；M3 结束时后端能独立�
 - [ ] 客户端在约定 Home／Pro 环境安装、升级、重启、卸载成功；后台永久解锁和本地密码都能恢复正常使用。
 - [ ] 更新不覆盖数据和密钥；恢复旧库后先与设备对齐已执行控制版本及停用标识，不重放旧启用操作。
 - [ ] 48 小时内完成多次答题、永久停用／重新启用及提醒，观察两次真实 06:00 任务用完当日免费额度；如有外部异常则明确未达标原因，记录扣额、获取、重复和新增，不把扣额 200 当成新增 200。
-- [ ] 后端运行包包含用户授权提交的免费题源 Key 文件；客户端安装包和 Web 静态资源不包含管理凭据或标准答案，客户端不需要题源 Key；保留 SEB、Go 依赖和 KaTeX 的许可证及所需源代码交付信息。
+- [ ] 后端包包含用户授权提交的题源Key；客户端包自带已审核起步库及私有答案，联网库和设备凭据存服务私有目录；网页不含答案或管理凭据，客户端不含题源Key。保留SEB、Go依赖、CEF及KaTeX许可证和相应源码交付材料。
 - [ ] 交付实际新增、修改、重命名和删除的完整文件清单；迁移复制包仅在用户要求时按既定 `modify` 规则生成。
 
 本阶段交付：可部署发布包、完整运行与恢复说明、验收记录和实际源文件清单。
@@ -281,6 +283,8 @@ M2 结束时能人工整理和发布真实题目；M3 结束时后端能独立�
 | `GET /healthz` | M1 | 只返回运行状态，不输出连接串、路径或秘密 |
 | `POST /api/device/register` | M4 | 一次性登记凭据换取独立设备身份，凭据不可用于家长管理 |
 | `POST /api/device/sync` | M4 | 身份从认证确定；先处理停用事件和回执，再返回策略、控制与有效提醒 |
+| `GET /api/device/catalog` | M5 | 独立设备凭据、私有含答案增量、固定分页边界、内容与链摘要、完整后原子切换 |
+| `POST /api/device/attempts` | M5 | 按设备sequence及题目不可变版本补报、服务器重新判分、重复幂等与整批原子 |
 | `GET /api/admin/devices` | M4 | 家长权限查看设备期望状态、实际状态和操作结果 |
 | `POST /api/admin/devices/{id}/policy/preview` | M4 | 校验可选条件、单课及闭区间，返回可用题数／题型和预览；使用与保存策略相同的解析逻辑 |
 | `PUT /api/admin/devices/{id}/policy` | M4 | 保存并下发可选筛选范围；不隐式启用、不重置当前周期，记录接收与生效版本 |
@@ -387,4 +391,4 @@ M2 结束时能人工整理和发布真实题目；M3 结束时后端能独立�
 5. 家长可以审核、拆题和按课发布；所有用于解锁的题目有明确答案与有效范围，缺少题库的范围不能启用。
 6. 客户端和后端可安装、启动、升级、停止、备份、恢复及卸载；原桌面和系统设置能够按约定恢复，交付完整源文件清单和必要许可证。
 
-当前 M1～M4 后端工程功能及两台模拟设备验证已完成，每日采集已接入并完成新额度日的真实手动采集。下一阶段 M5 依赖 M0 的专用 Windows 桌面与恢复验证；当前未安装 Windows 服务或修改桌面限制，真实锁屏和长期自动采集验收仍待相应环境与运行时间。
+当前M1～M4与错题扩展已完成，M5离线引擎、SEB接入、开发包、编译和模拟闭环已完成。未在当前日常桌面安装服务或修改限制，真实锁屏、SYSTEM下完整IPC、安装卸载及长期自动采集仍待专用环境与运行时间，具体结果以实施状态和验证记录为准。

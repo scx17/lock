@@ -12,6 +12,7 @@ import (
 
 	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/device"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/model"
 )
 
@@ -20,10 +21,29 @@ var resources embed.FS
 
 func templates() (*template.Template, error) {
 	return template.New("pages").Funcs(template.FuncMap{
+		"licenseTerm": license.TermLabel,
+		"licenseState": func(state string) string {
+			return map[string]string{"valid": "有效", "expiring": "即将到期", "expired": "已到期", "not_started": "尚未生效", "unlicensed": "未授权", "invalid": "授权码无效", "wrong_machine": "机器码不匹配"}[state]
+		},
+		"licenseTime": func(at time.Time) string {
+			return at.In(time.FixedZone("北京时间", 8*60*60)).Format("2006-01-02 15:04:05")
+		},
+		"licenseEnd": func(at *time.Time) string {
+			if at == nil {
+				return "永久"
+			}
+			return at.In(time.FixedZone("北京时间", 8*60*60)).Format("2006-01-02 15:04:05")
+		},
 		"hasString": func(values []string, value string) bool { return slices.Contains(values, value) },
 		"grades":    func() []int { return []int{2, 3, 4, 5, 6} },
 		"kinds":     func() []string { return []string{"single_choice", "multiple_choice", "true_false", "short_text"} },
 		"kindName":  model.KindName,
+		"phaseName": func(value string) string {
+			return map[string]string{"NotReady": "待就绪", "Counting": "计时中", "StartingQuiz": "正在锁屏", "Locked": "答题中", "Password": "管理密码验证", "Restoring": "正在恢复", "Exempt": "已停用", "Recovering": "正在恢复本轮"}[value]
+		},
+		"syncName": func(value string) string {
+			return map[string]string{"offline": "离线缓存", "syncing": "增量更新中", "up_to_date": "已同步", "error": "更新待重试", "license_required": "未授权，暂停更新"}[value]
+		},
 		"modeName": func(value string) string {
 			return map[string]string{"suspended": "持续停用", "enabled": "已启用", "unknown": "尚未同步"}[value]
 		},
@@ -34,6 +54,9 @@ func templates() (*template.Template, error) {
 			return map[string]string{"pending": "待投递", "delivered": "已下发，待展示回执", "displayed": "已展示", "expired": "已过期", "executed": "已执行", "conflict": "状态冲突，需重新操作", "superseded": "已被较新操作替代"}[value]
 		},
 		"policyState": func(d device.Device) string {
+			if d.Client != nil && d.Client.SettingsSource == "local" {
+				return "使用本机设置"
+			}
 			if d.AppliedVersion == d.PolicyVersion {
 				return "已生效"
 			}

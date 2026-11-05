@@ -1,14 +1,61 @@
 openapi: 3.1.0
 info:
   title: QuizLock 设备与答题接口
-  version: 0.4.0-dev
+  version: 0.6.0-dev
   description: >-
     JSON 使用 camelCase；时间使用带时区的 UTC RFC3339，间隔单位为秒。
     管理接口使用家长 Cookie，写操作同时校验 X-CSRF-Token。
-    设备和答题令牌分别独立，只能访问各自权限域。所有请求拒绝未知字段。
+    设备和答题令牌分别独立，只能访问各自权限域。JSON 写请求拒绝未知字段。
+    Windows 客户端在私有本地引擎判题，联网同步题库、状态与作答；网页没有桌面恢复权限。
 servers:
   - url: http://127.0.0.1:8765
 paths:
+  /api/admin/licenses:
+    get:
+      security: [{adminCookie: []}]
+      parameters:
+        - {name: machineId, in: query, schema: {type: string}, description: 留空查询最近100条，非空按机器码筛选}
+      responses:
+        '200':
+          description: 签发记录，不代表离线客户端已经确认激活
+          content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/IssuedLicense'}}}}
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      description: 配置与固定发行公钥匹配的签发私钥后可生成；操作ID幂等，旧预览冲突，不重复续期
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/LicenseRequest'}
+                - {required: [operationId]}
+      responses:
+        '200':
+          description: QL1签名长码，客户端同机离线粘贴激活
+          content: {application/json: {schema: {$ref: '#/components/schemas/IssuedLicense'}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '503': {description: 签发私钥未配置}
+  /api/admin/licenses/preview:
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/LicenseRequest'}}}
+      responses:
+        '200':
+          description: 北京时间自然月顺延，月末取最后一天；生成时重新检查baseLicenseId及当前时间
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  machineId: {type: string}
+                  term: {$ref: '#/components/schemas/LicenseTerm'}
+                  baseLicenseId: {type: string}
+                  startsAt: {type: string, format: date-time}
+                  expiresAt: {type: [string, 'null'], format: date-time}
+                  renewal: {type: boolean}
   /healthz:
     get:
       responses:
@@ -22,6 +69,33 @@ paths:
           content:
             application/json:
               schema: {type: array, items: {$ref: '#/components/schemas/Device'}}
+  /api/admin/mistakes:
+    get:
+      security: [{adminCookie: []}]
+      description: >-
+        仅家长读取错题统计，可汇总或按设备筛选；统计从本功能启用后的有效判题开始。
+        普通题权重1，每次答错加2、最多9，每次答对减2、最低1；权重按设备独立，
+        只作用于该设备策略允许的本轮题池，答错后仍排除当前题。重复请求和失败事务不增加计数。
+      parameters:
+        - {name: deviceId, in: query, schema: {type: string}, description: 留空汇总全部设备，未知设备返回404}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
+      responses:
+        '200':
+          description: 每页最多30条设备错题记录；summary覆盖所选设备范围的全部作答，题数按小题ID去重
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deviceId: {type: string}
+                  summary: {$ref: '#/components/schemas/AnswerSummary'}
+                  items: {type: array, items: {$ref: '#/components/schemas/Mistake'}}
+                  total: {type: integer, description: 设备与小题组合的错题记录总数}
+                  page: {type: integer}
+                  pageSize: {type: integer, const: 30}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {description: 需要家长登录，设备及答题令牌不授予此权限}
+        '404': {description: 所选设备不存在，不回退为全部设备}
   /api/admin/devices/invitations:
     post:
       security: [{adminCookie: [], csrfToken: []}]
@@ -55,7 +129,7 @@ paths:
               properties: {code: {type: string}}
       responses:
         '200':
-          description: 独立设备凭据与初始 suspensionId；设备先持久化 mode=suspended 再同步，actualMode=unknown 表示后台尚未收到设备确认
+          description: 独立设备凭据与初始 suspensionId；actualMode=unknown 表示尚未确认。首次同步接受客户端已有启停状态，不重新启用已停用客户端，也不停止首次离线安装已启用的客户端
           content:
             application/json:
               schema:
@@ -89,6 +163,59 @@ paths:
                   reminders: {type: array, items: {$ref: '#/components/schemas/Reminder'}}
                   serverTime: {type: string, format: date-time}
         '401': {description: 设备身份无效}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/device/catalog:
+    get:
+      security: [{deviceBearer: []}]
+      description: >-
+        仅受保护的客户端引擎使用，包含标准答案，家长 Cookie 与网页答题令牌均不能访问。
+        首次或游标失配时 reset=true，从头重建服务器已审核发布库；最多每页100条。
+        后续请求携带完整游标与首次响应的 through，固定本轮同步边界。
+        requested 关联原请求；内容及链摘要校验、完整分页完成后客户端才原子切换缓存。
+        包含新增、修改与删除，编辑或撤回不改变已冻结的本轮答题题池。
+      parameters:
+        - {name: epoch, in: query, schema: {type: string}, description: 首次可省略；服务器题库实例身份}
+        - {name: revision, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: digest, in: query, schema: {type: string}, description: 已接收游标的链摘要，revision为0时为空}
+        - {name: through, in: query, schema: {type: integer, minimum: 0, default: 0}, description: 首次0表示当前末尾；分页续传携带原值}
+      responses:
+        '200':
+          description: 不可变题库增量；没有新变更时 items为空且 complete=true
+          content: {application/json: {schema: {$ref: '#/components/schemas/CatalogDelta'}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {description: 需要独立设备凭据}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/device/attempts:
+    post:
+      security: [{deviceBearer: []}]
+      description: >-
+        离线作答按设备内 sequence 连续补报；每批最多50条，整个批次同一事务。
+        服务器根据 epoch、revision、questionId及核心题目摘要读取不可变版本并重新判题，
+        内置起步题revision=0时核对已审核内置版本；不接受客户端声明正确与否。
+        eventId或sequence重试须与原正文一致，已确认项不重复更新错题统计。
+        序号缺口、未知旧版本或同标识不同内容返回409；客户端保留待报记录。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                items: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/OfflineAttempt'}}
+      responses:
+        '200':
+          description: 与提交顺序相同的逐项判题回执；客户端确认全部匹配后移除对应待报项
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties: {eventId: {type: string}, correct: {type: boolean}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {description: 需要独立设备凭据}
         '409': {$ref: '#/components/responses/Conflict'}
   /api/admin/devices/{id}/policy/preview:
     parameters: [{$ref: '#/components/parameters/DeviceID'}]
@@ -132,7 +259,7 @@ paths:
               properties:
                 operationId: {type: string, minLength: 1, maxLength: 128}
                 kind: {enum: [suspend, enable]}
-                controlRevision: {type: integer, minimum: 0, description: 当前控制版本，防止并发旧操作覆盖}
+                controlRevision: {type: integer, minimum: 0, description: 启用时匹配当前版本；suspend忽略旧页面版本，无条件解锁并持续停用}
                 suspensionId: {type: string, description: 启用时必须匹配当前停用标识；已启用时为空}
       responses:
         '200':
@@ -267,13 +394,82 @@ components:
       description: 状态、分配或版本冲突，或范围不足两题；不得静默放宽或授权恢复
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
   schemas:
+    LicenseTerm:
+      type: string
+      enum: [month_1, month_6, year_1, perpetual]
+    LicenseRequest:
+      type: object
+      additionalProperties: false
+      required: [machineId, term]
+      properties:
+        machineId: {type: string, pattern: '^[A-Fa-f0-9]{64}$'}
+        term: {$ref: '#/components/schemas/LicenseTerm'}
+        operationId: {type: string, maxLength: 128, description: 生成时必填，重试使用相同ID及正文}
+        expectedLicenseId: {type: string, maxLength: 128, description: 预览的baseLicenseId，首次为空}
+        remark: {type: string, description: 最多2000个UTF-8字节}
+    LicenseClaims:
+      type: object
+      properties:
+        version: {type: integer, const: 1}
+        licenseId: {type: string}
+        productId: {type: string, const: quizlock-windows}
+        machineId: {type: string}
+        term: {$ref: '#/components/schemas/LicenseTerm'}
+        issuedAt: {type: string, format: date-time}
+        startsAt: {type: string, format: date-time}
+        expiresAt: {type: [string, 'null'], format: date-time, description: 永久为null；到达此时刻即到期}
+    IssuedLicense:
+      allOf:
+        - {$ref: '#/components/schemas/LicenseClaims'}
+        - type: object
+          properties:
+            code: {type: string, description: QL1.payload.signature，Ed25519签名，Base64URL编码}
+            operationId: {type: string}
+            remark: {type: string}
+            state: {enum: [valid, expiring, expired, not_started]}
+    LicenseInfo:
+      type: object
+      properties:
+        state: {enum: [unlicensed, invalid, wrong_machine, not_started, valid, expiring, expired]}
+        label: {type: string}
+        authorized: {type: boolean, description: 后台由独立验签与服务端时间计算，不信任客户端自报}
+        machineId: {type: string}
+        licenseId: {type: string}
+        term: {$ref: '#/components/schemas/LicenseTerm'}
+        startsAt: {type: string, format: date-time}
+        expiresAt: {type: string, format: date-time}
+        lastCalibratedAt: {type: string, format: date-time}
+    AnswerSummary:
+      type: object
+      properties:
+        attempts: {type: integer}
+        wrongAnswers: {type: integer}
+        wrongRate: {type: number, description: 答错次数除以作答次数乘100；无作答为0}
+        wrongQuestions: {type: integer, description: 曾答错的不同小题数}
+        reviewQuestions: {type: integer, description: 至少一个所选设备仍在强化的不同小题数}
+    Mistake:
+      type: object
+      properties:
+        deviceId: {type: string}
+        deviceName: {type: string}
+        questionId: {type: string}
+        prompt: {type: string, description: 当前题库题干}
+        subjectId: {type: integer}
+        kind: {type: string}
+        status: {enum: [draft, published, withdrawn]}
+        attempts: {type: integer}
+        wrongAnswers: {type: integer}
+        wrongRate: {type: number}
+        weight: {type: integer, enum: [1, 3, 5, 7, 9], description: 相对普通题的抽取权重，不是保证出题率}
+        lastAnsweredAt: {type: string, format: date-time}
+        lastWrongAt: {type: string, format: date-time}
     Error: {type: object, required: [error], properties: {error: {type: string}}}
     Policy:
       type: object
       additionalProperties: false
       required: [intervalSeconds]
       properties:
-        intervalSeconds: {type: integer, minimum: 30, maximum: 86400}
+        intervalSeconds: {type: integer, minimum: 30, maximum: 86400, default: 300}
         policyVersion: {type: integer, minimum: 0}
         questionScopes:
           type: array
@@ -325,6 +521,102 @@ components:
         cycleId: {type: string}
         phase: {type: string}
         lastSeen: {type: string}
+        license: {$ref: '#/components/schemas/LicenseInfo'}
+        online: {type: boolean, description: 距服务器最后成功心跳不足15秒；后台每5秒刷新}
+        client: {$ref: '#/components/schemas/ClientTelemetry'}
+    CatalogCursor:
+      type: object
+      required: [epoch, revision, digest]
+      properties:
+        epoch: {type: string}
+        revision: {type: integer, minimum: 0}
+        digest: {type: string, description: SHA-256链摘要；revision为0时为空}
+    CatalogQuestion:
+      type: object
+      description: 仅在设备私有增量中传输；禁止用于公开网页投影
+      properties:
+        id: {type: string}
+        subjectId: {type: integer}
+        kind: {enum: [single_choice, multiple_choice, true_false, short_text]}
+        prompt: {type: string}
+        options: {type: array, items: {type: object, properties: {id: {type: string}, text: {type: string}}}}
+        answer:
+          type: object
+          properties:
+            choiceIds: {type: array, items: {type: string}}
+            blanks: {type: array, items: {type: array, items: {type: string}}, description: 每空可接受的答案集合}
+            ignoreCase: {type: boolean}
+            normalizeWidth: {type: boolean}
+        associations:
+          type: array
+          items:
+            type: object
+            properties:
+              textbookId: {type: integer}
+              lessonId: {type: integer}
+              grade: {type: integer}
+              subjectId: {type: integer}
+              semester: {enum: [upper, lower]}
+              revision: {type: integer, description: 教材目录版本}
+              textbookName: {type: string}
+              lessonName: {type: string}
+              position: {type: integer, description: 核准课次顺序，同位置时按ID排序}
+    CatalogDelta:
+      allOf:
+        - {$ref: '#/components/schemas/CatalogCursor'}
+        - type: object
+          properties:
+            requested: {$ref: '#/components/schemas/CatalogCursor'}
+            through: {type: integer, minimum: 0}
+            reset: {type: boolean}
+            complete: {type: boolean}
+            items:
+              type: array
+              maxItems: 100
+              items:
+                type: object
+                properties:
+                  revision: {type: integer, minimum: 1}
+                  questionId: {type: string}
+                  deleted: {type: boolean}
+                  question: {$ref: '#/components/schemas/CatalogQuestion'}
+                  contentDigest: {type: string, description: 题目JSON的SHA-256，删除时对null计算}
+                  chainDigest: {type: string, description: 对前摘要、revision、questionId、deleted、内容摘要以换行连接后计算SHA-256}
+    ClientTelemetry:
+      type: object
+      additionalProperties: false
+      properties:
+        version: {type: string, maxLength: 64}
+        questionCount: {type: integer, minimum: 0, maximum: 1000000}
+        catalog: {$ref: '#/components/schemas/CatalogCursor'}
+        syncState: {enum: [offline, syncing, up_to_date, error, license_required]}
+        settingsSource: {enum: ['', server, local], description: 当前周期使用后台或本机设置，本机覆盖优先}
+        lockOnly: {type: boolean, description: 当前周期不出题，只锁屏，密码及后台解锁可用}
+        pendingAnswers: {type: integer, minimum: 0, maximum: 1000000}
+        intervalSeconds: {type: integer, minimum: 30, maximum: 86400}
+        lastError: {type: string, description: 不含凭据的错误概要，最多1600个UTF-8字节}
+    OfflineAttempt:
+      type: object
+      additionalProperties: false
+      required: [eventId, sequence, cycleId, questionId, epoch, revision, questionDigest, input, answeredAt]
+      properties:
+        eventId: {type: string, minLength: 1, maxLength: 128}
+        sequence: {type: integer, minimum: 1}
+        cycleId: {type: string, minLength: 1, maxLength: 128}
+        questionId: {type: string, minLength: 1, maxLength: 128}
+        epoch: {type: string}
+        revision: {type: integer, minimum: 0, description: 该题所在变更的revision；安装包内置题为0}
+        questionDigest: {type: string, description: 核心题目含答案但不含课程关联的SHA-256}
+        input:
+          type: object
+          additionalProperties: false
+          required: [requestId, assignmentId]
+          properties:
+            requestId: {type: string, minLength: 1, maxLength: 128}
+            assignmentId: {type: string, minLength: 1}
+            choiceIds: {type: array, maxItems: 12, items: {type: string}}
+            blanks: {type: array, maxItems: 20, items: {type: string, maxLength: 2000}}
+        answeredAt: {type: string, format: date-time, description: 未来时间按服务器接收时间截断}
     Command:
       type: object
       properties:
@@ -339,6 +631,12 @@ components:
       additionalProperties: false
       required: [mode, phase, executedControlRevision, receivedPolicyVersion, appliedPolicyVersion, passwordReady]
       properties:
+        license:
+          type: object
+          additionalProperties: false
+          properties:
+            machineId: {type: string}
+            code: {type: string, description: 签名长码；服务端独立验签，错误码不阻断心跳和无条件解锁}
         mode: {enum: [enabled, suspended]}
         suspensionId: {type: string, maxLength: 128, description: 停用时必填，已启用时为空}
         executedControlRevision: {type: integer, minimum: 0}
@@ -347,6 +645,7 @@ components:
         passwordReady: {type: boolean}
         cycleId: {type: string, maxLength: 128}
         phase: {enum: [NotReady, Counting, StartingQuiz, Locked, Password, Restoring, Exempt, Recovering]}
+        client: {$ref: '#/components/schemas/ClientTelemetry'}
         events:
           type: array
           maxItems: 100
@@ -397,10 +696,12 @@ components:
     QuizView:
       type: object
       properties:
+        lockOnly: {type: boolean, description: 本机无题锁屏，不包含question，也不接受作答}
+        message: {type: string}
         sessionId: {type: string}
         assignmentId: {type: string}
         question: {$ref: '#/components/schemas/PublicQuestion'}
-        passed: {type: boolean, description: 仅网页展示；Windows 服务必须独立查询本设备会话核实}
+        passed: {type: boolean, description: 仅网页展示；Windows 服务通过私有本机通道核对本轮授权，在线试答可用设备会话查询}
     Session:
       type: object
       properties:

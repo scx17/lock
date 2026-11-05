@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"math/big"
 	"slices"
 	"strings"
 	"time"
@@ -28,6 +27,8 @@ type PublicQuestion struct {
 }
 
 type View struct {
+	LockOnly     bool            `json:"lockOnly,omitempty"`
+	Message      string          `json:"message,omitempty"`
 	SessionID    string          `json:"sessionId"`
 	AssignmentID string          `json:"assignmentId,omitempty"`
 	Question     *PublicQuestion `json:"question,omitempty"`
@@ -55,27 +56,8 @@ type snapshot struct {
 	Answer   model.Answer   `json:"answer"`
 }
 
-func project(q model.Question) PublicQuestion {
+func Project(q model.Question) PublicQuestion {
 	return PublicQuestion{ID: q.ID, Kind: q.Kind, Prompt: q.Prompt, Options: q.Options, BlankCount: len(q.Answer.Blanks)}
-}
-
-func randomIndex(size, exclude int) (int, error) {
-	count := size
-	if exclude >= 0 {
-		count--
-	}
-	if count < 1 {
-		return 0, ErrPool
-	}
-	n, err := rand.Int(rand.Reader, big.NewInt(int64(count)))
-	if err != nil {
-		return 0, err
-	}
-	index := int(n.Int64())
-	if exclude >= 0 && index >= exclude {
-		index++
-	}
-	return index, nil
 }
 
 // Judge 不猜测同义答案或单位；允许的变体必须由审核者逐空明确配置。
@@ -198,7 +180,7 @@ func (s *Service) Create(ctx context.Context, deviceID, cycleID string, version 
 	if err != nil {
 		return Session{}, err
 	}
-	index, err := randomIndex(len(pool), -1)
+	index, err := weightedIndex(ctx, tx, deviceID, snapshots, -1)
 	if err != nil {
 		return Session{}, err
 	}
@@ -240,7 +222,7 @@ func current(ctx context.Context, db Reader, token string) (View, []snapshot, in
 	}
 	view.Passed = state == "passed"
 	if !view.Passed {
-		q := project(pool[index].Question)
+		q := Project(pool[index].Question)
 		view.Question = &q
 	} else {
 		view.AssignmentID = ""
@@ -287,18 +269,26 @@ func (s *Service) Answer(ctx context.Context, token string, input AnswerInput) (
 	if state != "active" || input.AssignmentID != view.AssignmentID {
 		return View{}, ErrConflict
 	}
-	if Judge(pool[index].Question, input) {
+	var deviceID string
+	if err := tx.QueryRowContext(ctx, "SELECT device_id FROM quiz_sessions WHERE id=?", view.SessionID).Scan(&deviceID); err != nil {
+		return View{}, err
+	}
+	correct := Judge(pool[index].Question, input)
+	if err := RecordAttemptInTransaction(ctx, tx, deviceID, pool[index].Question.ID, correct, time.Now()); err != nil {
+		return View{}, err
+	}
+	if correct {
 		if _, err = tx.ExecContext(ctx, "UPDATE quiz_sessions SET state='passed' WHERE id=?", view.SessionID); err != nil {
 			return View{}, err
 		}
 		view.Question, view.AssignmentID, view.Passed = nil, "", true
 	} else {
-		next, err := randomIndex(len(pool), index)
+		next, err := weightedIndex(ctx, tx, deviceID, pool, index)
 		if err != nil {
 			return View{}, err
 		}
 		view.AssignmentID = uuid.NewString()
-		question := project(pool[next].Question)
+		question := Project(pool[next].Question)
 		view.Question = &question
 		if _, err = tx.ExecContext(ctx, "UPDATE quiz_sessions SET assignment_id=?,question_index=? WHERE id=?", view.AssignmentID, next, view.SessionID); err != nil {
 			return View{}, err

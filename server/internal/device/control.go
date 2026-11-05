@@ -13,29 +13,36 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/quiz"
 	"quizlock.local/server/internal/reminder"
 	"quizlock.local/server/internal/storage"
 )
 
-type Service struct{ Store *storage.Store }
+type Service struct {
+	Store           *storage.Store
+	LicenseVerifier *license.Verifier
+}
 
 type Device struct {
-	ID               string `json:"id"`
-	Name             string `json:"name"`
-	DesiredMode      string `json:"desiredMode"`
-	ActualMode       string `json:"actualMode"`
-	SuspensionID     string `json:"suspensionId"`
-	ControlRevision  int64  `json:"controlRevision"`
-	ExecutedRevision int64  `json:"executedControlRevision"`
-	PolicyVersion    int64  `json:"policyVersion"`
-	ReceivedVersion  int64  `json:"receivedPolicyVersion"`
-	AppliedVersion   int64  `json:"appliedPolicyVersion"`
-	LocalSequence    int64  `json:"localSequence"`
-	PasswordReady    bool   `json:"passwordReady"`
-	CycleID          string `json:"cycleId"`
-	Phase            string `json:"phase"`
-	LastSeen         string `json:"lastSeen"`
+	License          license.Info     `json:"license"`
+	ID               string           `json:"id"`
+	Name             string           `json:"name"`
+	DesiredMode      string           `json:"desiredMode"`
+	ActualMode       string           `json:"actualMode"`
+	SuspensionID     string           `json:"suspensionId"`
+	ControlRevision  int64            `json:"controlRevision"`
+	ExecutedRevision int64            `json:"executedControlRevision"`
+	PolicyVersion    int64            `json:"policyVersion"`
+	ReceivedVersion  int64            `json:"receivedPolicyVersion"`
+	AppliedVersion   int64            `json:"appliedPolicyVersion"`
+	LocalSequence    int64            `json:"localSequence"`
+	PasswordReady    bool             `json:"passwordReady"`
+	CycleID          string           `json:"cycleId"`
+	Phase            string           `json:"phase"`
+	LastSeen         string           `json:"lastSeen"`
+	Online           bool             `json:"online"`
+	Client           *ClientTelemetry `json:"client,omitempty"`
 }
 
 type Invitation struct {
@@ -74,6 +81,7 @@ type Receipt struct {
 	Status      string `json:"status"`
 }
 type SyncInput struct {
+	License          *license.Report    `json:"license,omitempty"`
 	Mode             string             `json:"mode"`
 	SuspensionID     string             `json:"suspensionId"`
 	ExecutedRevision int64              `json:"executedControlRevision"`
@@ -85,6 +93,7 @@ type SyncInput struct {
 	Events           []Event            `json:"events"`
 	Receipts         []Receipt          `json:"receipts"`
 	ReminderReceipts []reminder.Receipt `json:"reminderReceipts"`
+	Client           *ClientTelemetry   `json:"client,omitempty"`
 }
 type SyncResult struct {
 	Device             Device             `json:"device"`
@@ -112,7 +121,12 @@ func digest(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 func (s *Service) Get(ctx context.Context, id string) (Device, error) {
-	return scanDevice(s.Store.DB.QueryRowContext(ctx, "SELECT "+columns+" FROM devices WHERE id=?", id))
+	d, err := scanDevice(s.Store.DB.QueryRowContext(ctx, "SELECT "+columns+" FROM devices WHERE id=?", id))
+	if err != nil {
+		return d, err
+	}
+	err = s.decorate(ctx, &d)
+	return d, err
 }
 func (s *Service) Authenticate(ctx context.Context, token string) (Device, error) {
 	if len(token) < 32 || len(token) > 128 {
@@ -125,16 +139,26 @@ func (s *Service) List(ctx context.Context) ([]Device, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	items := []Device{}
 	for rows.Next() {
 		d, err := scanDevice(rows)
 		if err != nil {
+			rows.Close()
 			return nil, err
 		}
 		items = append(items, d)
 	}
-	return items, rows.Err()
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	for i := range items {
+		if err := s.decorate(ctx, &items[i]); err != nil {
+			return nil, err
+		}
+	}
+	return items, nil
 }
 func (s *Service) Invite(ctx context.Context, name string, now time.Time) (Invitation, error) {
 	name = strings.TrimSpace(name)
@@ -257,7 +281,7 @@ func (s *Service) Command(ctx context.Context, id string, input CommandInput) (C
 	if err != nil {
 		return Command{}, err
 	}
-	if input.ControlRevision != d.ControlRevision {
+	if input.Kind == "enable" && input.ControlRevision != d.ControlRevision {
 		return Command{}, quiz.ErrConflict
 	}
 	c := Command{OperationID: input.OperationID, Revision: d.ControlRevision + 1, Kind: input.Kind, Status: "pending"}
@@ -265,17 +289,6 @@ func (s *Service) Command(ctx context.Context, id string, input CommandInput) (C
 	if input.Kind == "enable" {
 		if input.SuspensionID != d.SuspensionID || d.ActualMode == "unknown" {
 			return Command{}, quiz.ErrConflict
-		}
-		policy, err := quiz.PolicyAt(ctx, tx, id, d.PolicyVersion)
-		if err != nil {
-			return Command{}, err
-		}
-		pool, err := quiz.Pool(ctx, tx, policy)
-		if err != nil {
-			return Command{}, err
-		}
-		if len(pool) < 2 {
-			return Command{}, quiz.ErrPool
 		}
 		if !d.PasswordReady {
 			return Command{}, errors.New("设备尚未确认本地管理密码已配置")
@@ -399,8 +412,11 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 			d.DesiredMode = d.ActualMode
 		}
 	}
-	if d.ActualMode == "unknown" && input.Mode == "suspended" && input.SuspensionID == d.SuspensionID {
-		d.ActualMode = "suspended"
+	if d.ActualMode == "unknown" {
+		d.ActualMode, d.SuspensionID = input.Mode, input.SuspensionID
+		if d.ControlRevision == 0 {
+			d.DesiredMode = input.Mode
+		}
 	}
 	if input.ExecutedRevision != d.ExecutedRevision || input.Mode != d.ActualMode || input.SuspensionID != d.SuspensionID {
 		return result, quiz.ErrConflict
@@ -427,6 +443,26 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 		return result, err
 	}
 	_, err = tx.ExecContext(ctx, `UPDATE devices SET desired_mode=?,actual_mode=?,suspension_id=?,control_revision=?,executed_revision=?,received_version=?,applied_version=?,local_sequence=?,password_ready=?,cycle_id=?,phase=?,last_seen=? WHERE id=?`, d.DesiredMode, d.ActualMode, d.SuspensionID, d.ControlRevision, d.ExecutedRevision, d.ReceivedVersion, d.AppliedVersion, d.LocalSequence, d.PasswordReady, d.CycleID, d.Phase, d.LastSeen, id)
+	if err != nil {
+		return result, err
+	}
+	if input.Client != nil {
+		info := input.Client
+		if len(info.Version) > 64 || info.QuestionCount < 0 || info.QuestionCount > 1000000 || info.PendingAnswers < 0 || info.PendingAnswers > 1000000 || info.IntervalSeconds < 30 || info.IntervalSeconds > 86400 || len(info.LastError) > 1600 || !slices.Contains([]string{"offline", "syncing", "up_to_date", "error", "license_required"}, info.SyncState) {
+			return result, errors.New("客户端状态格式无效")
+		}
+		raw, _ := json.Marshal(info)
+		if _, err := tx.ExecContext(ctx, "INSERT INTO client_telemetry(device_id,payload_json) VALUES(?,?) ON CONFLICT(device_id) DO UPDATE SET payload_json=excluded.payload_json", id, string(raw)); err != nil {
+			return result, err
+		}
+		d.Client = info
+	}
+	d.Online = true
+	verifier := license.DefaultVerifier()
+	if s.LicenseVerifier != nil {
+		verifier = *s.LicenseVerifier
+	}
+	d.License, err = license.RecordDevice(ctx, tx, id, input.License, verifier, now)
 	if err != nil {
 		return result, err
 	}

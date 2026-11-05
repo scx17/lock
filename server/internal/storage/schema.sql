@@ -244,6 +244,17 @@ CREATE TABLE IF NOT EXISTS quiz_answers (
     response_json TEXT NOT NULL,
     PRIMARY KEY(session_id,request_id)
 );
+CREATE TABLE IF NOT EXISTS quiz_question_stats (
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    question_id TEXT NOT NULL REFERENCES questions(id),
+    attempts INTEGER NOT NULL CHECK(attempts > 0),
+    wrong_answers INTEGER NOT NULL CHECK(wrong_answers BETWEEN 0 AND attempts),
+    review_level INTEGER NOT NULL CHECK(review_level BETWEEN 0 AND 4),
+    last_answered_at TEXT NOT NULL,
+    last_wrong_at TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY(device_id,question_id)
+);
+CREATE INDEX IF NOT EXISTS quiz_review_weights ON quiz_question_stats(device_id) WHERE review_level > 0;
 CREATE TABLE IF NOT EXISTS reminders (
     id TEXT PRIMARY KEY,
     content TEXT NOT NULL,
@@ -258,4 +269,58 @@ CREATE TABLE IF NOT EXISTS reminder_deliveries (
     delivered_at TEXT NOT NULL DEFAULT '',
     displayed_at TEXT NOT NULL DEFAULT '',
     UNIQUE(reminder_id,device_id)
+);
+
+CREATE TABLE IF NOT EXISTS client_catalog_state (
+    id INTEGER PRIMARY KEY CHECK(id=1),
+    epoch TEXT NOT NULL,
+    generation INTEGER NOT NULL DEFAULT 0,
+    materialized INTEGER NOT NULL DEFAULT -1
+);
+INSERT OR IGNORE INTO client_catalog_state(id,epoch) VALUES(1,lower(hex(randomblob(16))));
+CREATE TABLE IF NOT EXISTS client_catalog_current (
+    question_id TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL,
+    content_digest TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS client_catalog_changes (
+    revision INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id TEXT NOT NULL,
+    deleted INTEGER NOT NULL,
+    payload_json TEXT NOT NULL,
+    content_digest TEXT NOT NULL,
+    chain_digest TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS client_telemetry (
+    device_id TEXT PRIMARY KEY REFERENCES devices(id),
+    payload_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS client_attempts (
+    device_id TEXT NOT NULL REFERENCES devices(id),
+    event_id TEXT NOT NULL,
+    sequence INTEGER NOT NULL,
+    request_json TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    received_at TEXT NOT NULL,
+    PRIMARY KEY(device_id,event_id),
+    UNIQUE(device_id,sequence)
+);
+
+CREATE TABLE IF NOT EXISTS license_issues (
+    serial INTEGER PRIMARY KEY AUTOINCREMENT,
+    license_id TEXT NOT NULL UNIQUE,
+    machine_id TEXT NOT NULL,
+    operation_id TEXT NOT NULL UNIQUE,
+    request_json TEXT NOT NULL,
+    claims_json TEXT NOT NULL,
+    code TEXT NOT NULL,
+    remark TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_license_issues_machine ON license_issues(machine_id,serial);
+CREATE TABLE IF NOT EXISTS device_licenses (
+    device_id TEXT PRIMARY KEY REFERENCES devices(id),
+    machine_id TEXT NOT NULL,
+    claims_json TEXT NOT NULL,
+    state TEXT NOT NULL,
+    confirmed_at TEXT NOT NULL
 );
