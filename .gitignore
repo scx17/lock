@@ -1,4 +1,5 @@
 /output/
+/releases/windows/*/*.zip
 /runtime/
 /.tools/
 /client/**/bin/
