@@ -49,7 +49,10 @@ namespace QuizLock.Windows
         public static void Start(Func<bool> sessionRunning)
         {
             var instance = new ServiceRuntime(sessionRunning);
-            instance.Invoke(new Request { op = "status" });
+            var initial = instance.Invoke(new Request { op = "status" });
+            var updateDirectory = Path.Combine(instance.config.dataDirectory, "updates");
+            Directory.CreateDirectory(updateDirectory);
+            File.WriteAllText(Path.Combine(updateDirectory, "health.json"), instance.json.Serialize(new { version = initial.status?.update?.currentVersion, pid = Process.GetCurrentProcess().Id }), new UTF8Encoding(false));
             current = instance;
             instance.timer.Change(0, 1000);
         }
@@ -92,6 +95,7 @@ namespace QuizLock.Windows
                 if (request.licenseCode != null) payload["licenseCode"] = request.licenseCode;
                 if (request.newPassword != null) payload["newPassword"] = request.newPassword;
                 if (request.settings != null) payload["settings"] = request.settings;
+                if (request.releaseId != null) payload["releaseId"] = request.releaseId;
                 var serializer = new JavaScriptSerializer { MaxJsonLength = 1024 * 1024 };
                 input.WriteLine(serializer.Serialize(payload));
                 var response = output.ReadLineAsync();
@@ -162,7 +166,7 @@ namespace QuizLock.Windows
                     case "authorize":
                         reply = instance.stopping && instance.TokenMatches(request.token) ? new Reply { ok = true, authorized = true } : instance.Invoke(request);
                         break;
-                    case "password": case "displayed": case "activate": case "settings": case "saveSettings": case "changePassword":
+                    case "password": case "displayed": case "activate": case "settings": case "saveSettings": case "changePassword": case "checkUpdate": case "requestUpdate":
                         reply = instance.Invoke(request);
                         break;
                     case "started":
@@ -193,7 +197,25 @@ namespace QuizLock.Windows
             if (stopping || Interlocked.Exchange(ref polling, 1) != 0) return;
             try
             {
-                Invoke(new Request { op = "status" });
+                var status = Invoke(new Request { op = "status" }).status;
+                if (status?.update?.state == "ready" && !sessionRunning() && !SessionAgent.Running(runtimePid))
+                {
+                    lock (workerGate)
+                    {
+                        if (Invoke(new Request { op = "beginUpdate" }).ok)
+                        {
+                            try
+                            {
+                                var updater = Path.Combine(config.dataDirectory, "updates", "updater.exe");
+                                File.Copy(Path.Combine(config.installRoot, "Engine", "quizlock-client.exe"), updater, true);
+                                Process.Start(new ProcessStartInfo(updater, "update-install --data-dir \"" + config.dataDirectory + "\" --install-root \"" + config.installRoot + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(updater) })?.Dispose();
+                            }
+                            catch { Invoke(new Request { op = "updateLaunchFailed" }); }
+                        }
+                    }
+                    return;
+                }
+                if (status?.update?.state == "installing") return;
                 if (agent == null || agent.HasExited)
                 {
                     agent?.Dispose();

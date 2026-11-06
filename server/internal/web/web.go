@@ -12,6 +12,7 @@ import (
 
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
+	"quizlock.local/server/internal/clientupdate"
 	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/questions"
@@ -94,6 +95,7 @@ func (w *Web) Handler() http.Handler {
 	w.deviceRoutes(mux, admin)
 	w.statisticsRoutes(admin)
 	w.licenseRoutes(admin)
+	w.clientUpdateRoutes(mux, admin)
 	guard := csrf.Protect(w.csrfKey, csrf.Secure(w.secure), csrf.HttpOnly(true), csrf.SameSite(csrf.SameSiteLaxMode), csrf.ErrorHandler(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		w.Logger.Warn("表单来源或防伪校验失败", "path", r.URL.Path, "reason", csrf.FailureReason(r))
 		http.Error(rw, "页面校验已过期，请刷新后重试", http.StatusForbidden)
@@ -110,13 +112,21 @@ func (w *Web) Handler() http.Handler {
 func (w *Web) headers(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		if r.Body != nil {
-			r.Body = http.MaxBytesReader(rw, r.Body, 2<<20)
+			limit := int64(2 << 20)
+			if r.Method == http.MethodPost && r.URL.Path == "/api/admin/client-updates" {
+				limit = clientupdate.MaxPackageSize + (1 << 20)
+			}
+			r.Body = http.MaxBytesReader(rw, r.Body, limit)
 		}
 		rw.Header().Set("X-Content-Type-Options", "nosniff")
 		rw.Header().Set("Referrer-Policy", "same-origin")
 		rw.Header().Set("X-Frame-Options", "DENY")
 		rw.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'")
 		rw.Header().Set("Cache-Control", "no-store")
+		if r.Method == http.MethodPost && r.URL.Path == "/api/admin/client-updates" && r.Header.Get("X-CSRF-Token") == "" {
+			http.Error(rw, "页面校验已过期，请刷新后重试", http.StatusForbidden)
+			return
+		}
 		next.ServeHTTP(rw, r)
 	})
 }

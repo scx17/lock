@@ -4,7 +4,7 @@
 
 ## 安装与默认行为
 
-解压 `quizlock-windows-x64-0.6.0-dev.zip`，在其中的 `QuizLock` 目录用管理员 PowerShell 执行：
+解压 `quizlock-windows-x64-0.7.0-dev.zip`，在其中的 `QuizLock` 目录用管理员 PowerShell 执行：
 
 ```powershell
 powershell -NoProfile -File .\install-client.ps1 -ManagedUser '电脑名\孩子'
@@ -38,8 +38,12 @@ powershell -NoProfile -File 'C:\Program Files\QuizLock\configure-client.ps1' -Se
 
 ## 构建与验证
 
-在源码根目录执行 `powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.6.0-dev`，产物位于 `output/client/`。构建输入及第三方源码说明见 `client/README.md`；包内 `Source`、`SEB-LICENSE.txt` 和 `Licenses` 保留相应源码、许可证与声明。
+在源码根目录执行 `powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.0-dev`，产物位于 `output/client/`。构建输入及第三方源码说明见 `client/README.md`；包内 `Source`、`SEB-LICENSE.txt` 和 `Licenses` 保留相应源码、许可证与声明。
 
 开发者可用 `python scripts/smoke-offline.py` 验证后台四档生成、无题锁屏、离线激活、四类答题、本机设置、密码修改、重连补报及后台解锁；脚本临时生成测试密钥并构建对应测试程序，不读取正式签发私钥，不安装服务或启动SEB。周期默认值、睡眠与重启、增量分页和原子切换由Go测试覆盖。
 
 本版本尚需在专用 Windows 环境验证真实桌面隔离、多屏、恢复、安装卸载和故障处理。不要在日常桌面执行首次锁屏验收；当前工程检查不替代 Home／Pro 真实运行结果。
+
+## 程序版本更新
+
+后台“客户端版本”发布新包后，托盘“版本更新”提示可用版本；输入管理密码确认下载和安装。正在答题时等待桌面恢复，安装保留本地数据并在失败时尝试回滚。旧的0.6.0-dev需先手动安装一次支持更新的版本。详见 `docs/client-updates.md`，包内对应 `版本更新说明.md`。

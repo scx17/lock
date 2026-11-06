@@ -60,6 +60,16 @@ func (e *Engine) Tick(ctx context.Context) error {
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	wasInstalling := e.state.Update.State == "installing"
+	if err := e.reconcileUpdateLocked(ctx); err != nil {
+		return err
+	}
+	if wasInstalling {
+		e.state.Boot, e.state.Tick = boot, tick
+	}
+	if e.state.Update.State == "installing" {
+		return nil
+	}
 	before := e.state.Phase
 	clean := e.state.CleanStop
 	if !clean && e.state.Phase == "Counting" && e.state.Boot == boot && tick >= e.state.Tick {

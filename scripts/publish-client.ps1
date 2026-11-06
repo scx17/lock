@@ -1,11 +1,12 @@
 ﻿param(
-    [string]$Version = '0.6.0-dev',
+    [string]$Version = '0.7.0-dev',
     [string]$SebSource,
     [string]$GoPath,
     [string]$VCRedistPath,
     [string]$MSBuildPath = 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Current\Bin\MSBuild.exe'
 )
 $ErrorActionPreference = 'Stop'
+if ($Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$') { throw '客户端版本必须为完整版本号，例如0.7.0或0.7.0-dev。' }
 $taskRoot = Split-Path -Parent $PSScriptRoot
 $taskPublicKey = (Get-Content -LiteralPath (Join-Path $taskRoot 'server\internal\license\public-key.txt') -Raw).Trim()
 if ($taskPublicKey -notmatch '^[a-f0-9]{64}$') { throw '发行公钥无效，请先准备授权密钥。' }
@@ -106,8 +107,22 @@ foreach ($taskFile in @('install-client.ps1','configure-client.ps1','uninstall-c
 Copy-Item -LiteralPath (Join-Path $taskRoot 'docs\offline-client.md') -Destination (Join-Path $taskPackage '使用说明.md')
 Copy-Item -LiteralPath (Join-Path $taskRoot 'docs\licensing-setup.md') -Destination (Join-Path $taskPackage '授权部署说明.md')
 Copy-Item -LiteralPath (Join-Path $taskRoot 'server\internal\starter\review.md') -Destination (Join-Path $taskPackage '初始题库核对.md')
+Copy-Item -LiteralPath (Join-Path $taskRoot 'docs\client-updates.md') -Destination (Join-Path $taskPackage '版本更新说明.md')
+$taskVersionInfo = @{version=$Version;platform='windows-amd64';packageFormat=1} | ConvertTo-Json
+[IO.File]::WriteAllText((Join-Path $taskPackage 'version.json'), $taskVersionInfo, (New-Object Text.UTF8Encoding($false)))
 $taskOutputRoot = Join-Path $taskRoot 'output\client'
 New-Item -ItemType Directory -Path $taskOutputRoot -Force | Out-Null
 $taskZip = Join-Path $taskOutputRoot "quizlock-windows-x64-$Version.zip"
-Compress-Archive -Path $taskPackage -DestinationPath $taskZip -Force -CompressionLevel Optimal
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$taskZipTemporary = Join-Path $taskOutputRoot ('.quizlock-' + [guid]::NewGuid().ToString('N') + '.zip')
+$taskZipArchive = [IO.Compression.ZipFile]::Open($taskZipTemporary, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($taskFile in (Get-ChildItem -LiteralPath $taskPackage -Recurse -File | Sort-Object FullName)) {
+        $taskEntry = 'QuizLock/' + $taskFile.FullName.Substring($taskPackage.Length + 1).Replace('\','/')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($taskZipArchive, $taskFile.FullName, $taskEntry, [IO.Compression.CompressionLevel]::Optimal)
+    }
+} finally { $taskZipArchive.Dispose() }
+Move-Item -LiteralPath $taskZipTemporary -Destination $taskZip -Force
+& (Join-Path $taskPackage 'Engine\quizlock-client.exe') verify-package --package $taskZip
+if ($LASTEXITCODE -ne 0) { throw '客户端安装包校验失败，不可发布。' }
 Get-FileHash -LiteralPath $taskZip -Algorithm SHA256 | Select-Object Path,Hash

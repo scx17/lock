@@ -18,6 +18,7 @@ namespace QuizLock.Agent
         private Process runtime;
         private bool busy;
         private bool licensePrompted;
+        private string updatePrompted;
 
         [STAThread]
         private static void Main()
@@ -35,6 +36,7 @@ namespace QuizLock.Agent
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             var menu = new Forms.ContextMenuStrip();
             menu.Items.Add("产品授权", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new LicenseWindow().ShowDialog())));
+            menu.Items.Add("版本更新", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new UpdateWindow().ShowDialog())));
             menu.Items.Add("锁屏间隔与选题范围", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new SettingsWindow().ShowDialog())));
             menu.Items.Add("修改管理密码", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new PasswordChangeWindow().ShowDialog())));
             menu.Items.Add("管理密码并停止定时锁屏", null, (sender, e) => Dispatcher.BeginInvoke(new Action(Password)));
@@ -57,6 +59,11 @@ namespace QuizLock.Agent
                 var reply = await Task.Run(() => ControlClient.Send(new Request { op = "status" }));
                 if (!reply.ok || reply.status == null) { tray.Text = "答题锁屏 · 本机服务暂不可用"; return; }
                 var state = reply.status;
+                if (state.update?.state == "available" && state.update.release?.id != updatePrompted && state.phase != "Locked" && state.phase != "StartingQuiz")
+                {
+                    updatePrompted = state.update.release.id;
+                    tray.ShowBalloonTip(8000, "客户端有新版本", "版本 " + state.update.release.version + " 已发布，请从托盘“版本更新”输入管理密码后更新。", Forms.ToolTipIcon.Info);
+                }
                 if (!licensePrompted)
                 {
                     licensePrompted = true;

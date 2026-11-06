@@ -10,9 +10,11 @@ Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面�
 
 ## Windows 离线客户端
 
-开发安装包为 `output/client/quizlock-windows-x64-0.6.0-dev.zip`。后台支持生成1个月、半年、1年和永久的机器绑定长码，客户端从托盘离线粘贴激活。未授权或到期后只锁屏、不出题，管理密码和后台无条件解锁保持可用。配置签发服务器见[授权部署说明](docs/licensing-setup.md)。
+开发安装包为 `output/client/quizlock-windows-x64-0.7.0-dev.zip`。后台支持生成1个月、半年、1年和永久的机器绑定长码，客户端从托盘离线粘贴激活。未授权或到期后只锁屏、不出题，管理密码和后台无条件解锁保持可用。配置签发服务器见[授权部署说明](docs/licensing-setup.md)。
 
 托盘可用管理密码设置锁屏间隔、年级、科目、上下册、单课或课程范围，默认300秒和全库；本机设置优先于后台，下一周期生效。窗口支持用旧密码修改管理密码；遗忘时由Windows管理员运行配置脚本重置。在线校时复用心跳serverTime，离线保存偏移，不修改系统时钟。
+
+后台“客户端版本”可上传并发布新安装包；托盘“版本更新”输入管理密码后下载，答题桌面恢复后安装，失败尝试回滚并保留本机数据。详见[版本更新说明](docs/client-updates.md)。
 
 详见[离线客户端使用说明](docs/offline-client.md)及[源码构建说明](client/README.md)。当前已通过编译、模拟时钟、原生配置映射和浏览器闭环；真实桌面隔离、中文输入、多屏、安装卸载及 Home／Pro 恢复仍待专用环境验收，不在日常桌面执行锁屏测试。
 
@@ -57,7 +59,7 @@ go run ./cmd/quizlock-server collect-now --config config.example.json --data-dir
 ## 发布后端
 
 ```powershell
-powershell -NoProfile -File scripts/publish-server.ps1 -Version 0.6.0-dev
+powershell -NoProfile -File scripts/publish-server.ps1 -Version 0.7.0-dev
 ```
 
 产物位于 `output/server/windows-amd64/quizlock-server.exe` 与 `output/server/linux-amd64/quizlock-server`，这些构建文件不提交到源码仓库。页面和静态资源内嵌于程序，程序可在其他工作目录启动。

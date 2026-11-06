@@ -8,12 +8,14 @@ import (
 	"time"
 
 	"quizlock.local/server/internal/catalog"
+	"quizlock.local/server/internal/clientupdate"
 	"quizlock.local/server/internal/device"
 	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/reminder"
 )
 
 type Status struct {
+	Update            UpdateView         `json:"update"`
 	License           license.Info       `json:"license"`
 	LockOnly          bool               `json:"lockOnly"`
 	SettingsSource    string             `json:"settingsSource"`
@@ -41,6 +43,7 @@ func (e *Engine) Status(ctx context.Context) (Status, error) {
 	since := e.Clock.Now().Sub(s.LastHeartbeat)
 	result := Status{Mode: s.Mode, Phase: s.Phase, CycleID: s.CycleID, IntervalSeconds: s.Policy.IntervalSeconds, PasswordReady: len(e.passwordHash) > 0, Reminders: []reminder.Message{}, Connected: !s.LastHeartbeat.IsZero() && since >= 0 && since < 15*time.Second}
 	result.License, result.LockOnly, result.SettingsSource = e.licenseInfoLocked(s), s.LockOnly, s.AppliedSource
+	result.Update = e.updateViewLocked()
 	if result.License.State == "expired" && !s.LockOnly && s.CycleID != "" {
 		result.License.Label += "（当前周期收尾）"
 	}
@@ -122,6 +125,10 @@ func (e *Engine) syncInput(ctx context.Context, version string) (device.SyncInpu
 		return device.SyncInput{}, err
 	}
 	info := &device.ClientTelemetry{Version: version, Catalog: cursor, IntervalSeconds: s.Policy.IntervalSeconds, SyncState: "up_to_date"}
+	info.Update = &clientupdate.Progress{State: e.updateViewLocked().State, TargetVersion: s.Update.TargetVersion, Error: s.Update.Error}
+	if info.Update.Error == "" {
+		info.Update.Error = s.Update.CheckError
+	}
 	info.SettingsSource = s.AppliedSource
 	info.LockOnly = s.LockOnly
 	if through > 0 || cursor.Epoch == "builtin" {

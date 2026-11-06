@@ -7,12 +7,14 @@
 在完整仓库根目录执行：
 
 ```powershell
-powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.6.0-dev
+powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.0-dev
 ```
 
 构建机需要 Go 1.27.3、Python 3.9+、VS 2019 MSBuild 和 .NET Framework 4.8 引用程序集，以及已恢复 NuGet 依赖的 SEB `v3.10.3` 源码和固定VC++ x64离线运行库。路径、版本及摘要见 `docs/build-environment.md`，可用 `-SebSource`、`-GoPath`、`-MSBuildPath`、`-VCRedistPath` 指定文件。目标电脑无需 Go、Python 或 Node.js，包内运行库不临时联网下载。
 
 脚本固定 SEB commit `ebe28a2553894a5f67d8c69175679f4ca832f73b`，只在 `output/client-build/<唯一目录>/source` 应用 `scripts/patch-seb.py`；不修改依赖原目录。构建必须通过 SYSTEM 身份及真实 SEB 配置映射测试才打包。
+
+ZIP条目统一使用标准斜杠，打包后调用本版本引擎的 `verify-package` 校验版本、必要文件和路径，失败即中止发布。
 
 ## 随包源码与许可证
 
@@ -29,3 +31,7 @@ python scripts/patch-seb.py --source output/client-build/review/source --project
 真实桌面隔离、中文输入、多屏和安装卸载须在专用 Windows 环境验证。编译、模拟时钟及浏览器答题通过不代表这些系统行为已验收。
 
 产品授权使用固定发行公钥，服务端签发配置、本机间隔／范围与管理密码说明见 docs/licensing-setup.md。私钥仅配置到签发服务器，不进入客户端构建副本或安装包。
+
+## 版本更新
+
+新包携带 `version.json`，后台可上传发布，托盘通过管理密码确认更新。服务从私有数据目录启动独立Go更新器，完整替换程序并核对健康回执，失败回滚；使用与边界见 [版本更新说明](../docs/client-updates.md)。

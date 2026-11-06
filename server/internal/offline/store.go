@@ -55,6 +55,7 @@ type CachedQuestion struct {
 	Epoch    string           `json:"epoch"`
 }
 type localState struct {
+	Update               updateState        `json:"update"`
 	LicenseCode          string             `json:"licenseCode,omitempty"`
 	TimeOffset           int64              `json:"timeOffset"`
 	CalibratedAt         time.Time          `json:"calibratedAt"`
@@ -93,6 +94,9 @@ type localState struct {
 	PasswordBlockedUntil time.Time          `json:"passwordBlockedUntil"`
 }
 type Engine struct {
+	directory       string
+	version         string
+	updateWake      chan struct{}
 	LicenseVerifier license.Verifier
 	machineID       string
 	mu              sync.Mutex
@@ -119,7 +123,7 @@ func Open(directory string, clock Clock) (*Engine, error) {
 		return nil, err
 	}
 	machineID, _ := license.MachineID()
-	e := &Engine{DB: db, Clock: clock, LicenseVerifier: license.DefaultVerifier(), machineID: machineID}
+	e := &Engine{DB: db, Clock: clock, LicenseVerifier: license.DefaultVerifier(), machineID: machineID, directory: directory, version: "dev", updateWake: make(chan struct{}, 1)}
 	var raw string
 	err = db.QueryRow("SELECT json FROM state WHERE id=1").Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {

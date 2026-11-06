@@ -13,6 +13,8 @@ import (
 	"sync"
 	"time"
 
+	"quizlock.local/server/internal/clientupdate"
+	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/offline"
 	"quizlock.local/server/internal/offlinehttp"
 )
@@ -20,6 +22,7 @@ import (
 var version = "dev"
 
 type command struct {
+	ReleaseID   string                 `json:"releaseId"`
 	LicenseCode string                 `json:"licenseCode"`
 	NewPassword string                 `json:"newPassword"`
 	Settings    *offline.SettingsInput `json:"settings"`
@@ -43,8 +46,24 @@ func run() error {
 		return nil
 	}
 	args := os.Args[1:]
+	if len(args) > 0 && args[0] == "verify-package" {
+		checkFlags := flag.NewFlagSet("verify-package", flag.ContinueOnError)
+		filename := checkFlags.String("package", "", "待校验的客户端安装包")
+		if err := checkFlags.Parse(args[1:]); err != nil {
+			return err
+		}
+		if *filename == "" || checkFlags.NArg() != 0 {
+			return errors.New("请指定唯一的客户端安装包")
+		}
+		if err := clientupdate.ValidateArchive(*filename, version); err != nil {
+			return err
+		}
+		fmt.Println("客户端安装包校验通过：" + version)
+		return nil
+	}
 	configure := len(args) > 0 && args[0] == "configure"
-	if configure {
+	installUpdate := len(args) > 0 && args[0] == "update-install"
+	if configure || installUpdate {
 		args = args[1:]
 	}
 	base := os.Getenv("ProgramData")
@@ -53,12 +72,16 @@ func run() error {
 	}
 	flags := flag.NewFlagSet("quizlock-client", flag.ContinueOnError)
 	directory := flags.String("data-dir", filepath.Join(base, "QuizLock", "client"), "客户端私有数据目录")
+	installRoot := flags.String("install-root", "", "更新目标程序目录")
 	check := flags.Bool("check", false, "只检查本地配置，不启动锁屏")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if flags.NArg() != 0 {
 		return errors.New("存在无法识别的参数")
+	}
+	if installUpdate {
+		return clientupdate.InstallSystem(context.Background(), *directory, *installRoot, license.DefaultVerifier().PublicKey)
 	}
 	clock, err := offline.NewSystemClock()
 	if err != nil {
@@ -69,6 +92,7 @@ func run() error {
 		return err
 	}
 	defer engine.Close()
+	engine.SetVersion(version)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	if configure {
@@ -103,8 +127,9 @@ func run() error {
 		defer server.Close()
 	}
 	var group sync.WaitGroup
-	group.Add(2)
+	group.Add(3)
 	go func() { defer group.Done(); engine.RunNetwork(ctx, version) }()
+	go func() { defer group.Done(); engine.RunUpdates(ctx) }()
 	go func() {
 		defer group.Done()
 		if listenErr != nil {
@@ -134,6 +159,24 @@ func run() error {
 			result.Error = "控制命令格式无效"
 		} else {
 			switch cmd.Op {
+			case "checkUpdate":
+				engine.WakeUpdateCheck()
+				result.OK = true
+			case "requestUpdate":
+				err := engine.RequestUpdate(ctx, cmd.Password, cmd.ReleaseID)
+				result.OK = err == nil
+				if err != nil {
+					result.Error = err.Error()
+				}
+			case "beginUpdate":
+				err := engine.BeginUpdate(ctx)
+				result.OK = err == nil
+				if err != nil {
+					result.Error = err.Error()
+				}
+			case "updateLaunchFailed":
+				engine.UpdateLaunchFailed(ctx)
+				result.OK = true
 			case "activate":
 				err := engine.Activate(ctx, cmd.LicenseCode)
 				result.OK = err == nil

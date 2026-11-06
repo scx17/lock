@@ -8,21 +8,23 @@ import (
 	"time"
 
 	"quizlock.local/server/internal/catalog"
+	"quizlock.local/server/internal/clientupdate"
 	"quizlock.local/server/internal/license"
 	"quizlock.local/server/internal/quiz"
 	"quizlock.local/server/internal/starter"
 )
 
 type ClientTelemetry struct {
-	SettingsSource  string         `json:"settingsSource"`
-	LockOnly        bool           `json:"lockOnly"`
-	Version         string         `json:"version"`
-	QuestionCount   int            `json:"questionCount"`
-	Catalog         catalog.Cursor `json:"catalog"`
-	SyncState       string         `json:"syncState"`
-	PendingAnswers  int            `json:"pendingAnswers"`
-	IntervalSeconds int            `json:"intervalSeconds"`
-	LastError       string         `json:"lastError"`
+	Update          *clientupdate.Progress `json:"update,omitempty"`
+	SettingsSource  string                 `json:"settingsSource"`
+	LockOnly        bool                   `json:"lockOnly"`
+	Version         string                 `json:"version"`
+	QuestionCount   int                    `json:"questionCount"`
+	Catalog         catalog.Cursor         `json:"catalog"`
+	SyncState       string                 `json:"syncState"`
+	PendingAnswers  int                    `json:"pendingAnswers"`
+	IntervalSeconds int                    `json:"intervalSeconds"`
+	LastError       string                 `json:"lastError"`
 }
 type OfflineAttempt struct {
 	EventID        string           `json:"eventId"`

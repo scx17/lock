@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: QuizLock 设备与答题接口
-  version: 0.6.0-dev
+  version: 0.7.0-dev
   description: >-
     JSON 使用 camelCase；时间使用带时区的 UTC RFC3339，间隔单位为秒。
     管理接口使用家长 Cookie，写操作同时校验 X-CSRF-Token。
@@ -10,6 +10,59 @@ info:
 servers:
   - url: http://127.0.0.1:8765
 paths:
+  /api/admin/client-updates:
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      description: 上传并签发Windows x64完整ZIP包，最多512MiB；版本号必须与包内version.json一致且未发布过；成功后替代当前发布
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [version, package]
+              properties:
+                version: {type: string, example: 0.7.0}
+                notes: {type: string, description: 最多8000个UTF-8字节}
+                package: {type: string, format: binary}
+      responses:
+        '200':
+          description: 签名清单；后台页面/client-updates提供发布记录及撤回操作
+          content: {application/json: {schema: {$ref: '#/components/schemas/ClientRelease'}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {description: 需要家长登录}
+        '403': {description: CSRF校验未通过}
+  /api/device/client-update:
+    get:
+      security: [{deviceBearer: []}]
+      description: 已登记设备均可检查更新，不要求产品授权；客户端每分钟检查，验证签名后只接受更高版本
+      responses:
+        '200':
+          description: 当前发布；release为null表示暂无发布或已撤回
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [release]
+                properties:
+                  release:
+                    oneOf:
+                      - {$ref: '#/components/schemas/ClientRelease'}
+                      - {type: 'null'}
+        '401': {description: 需要独立设备凭据}
+  /api/device/client-update/{id}/package:
+    get:
+      security: [{deviceBearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, pattern: '^[a-f0-9]{32}$'}}
+      description: 仅允许开始下载当前发布包；禁止跨源重定向；已开始的下载或安装不因撤回强制中断
+      responses:
+        '200':
+          description: 必须与签名清单中的size及sha256一致
+          content: {application/zip: {schema: {type: string, format: binary}}}
+        '206': {description: HTTP分段响应；当前客户端不使用断点下载}
+        '401': {description: 需要独立设备凭据}
+        '404': {description: 发布已撤回、替代或包不存在}
   /api/admin/licenses:
     get:
       security: [{adminCookie: []}]
@@ -394,6 +447,26 @@ components:
       description: 状态、分配或版本冲突，或范围不足两题；不得静默放宽或授权恢复
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
   schemas:
+    ClientRelease:
+      type: object
+      required: [id, version, platform, size, sha256, notes, publishedAt, signature]
+      properties:
+        id: {type: string, pattern: '^[a-f0-9]{32}$'}
+        version: {type: string, maxLength: 64}
+        platform: {const: windows-amd64}
+        size: {type: integer, minimum: 1, maximum: 536870912}
+        sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        notes: {type: string}
+        publishedAt: {type: string, format: date-time}
+        signature: {type: string, description: Ed25519签名，Raw URL-safe Base64；签名域为QuizLock Client Update v1后接换行，再接按Manifest字段顺序序列化且省略signature的JSON}
+    ClientUpdateProgress:
+      type: object
+      additionalProperties: false
+      required: [state]
+      properties:
+        state: {enum: [idle, available, downloading, ready, installing, succeeded, error]}
+        targetVersion: {type: string, maxLength: 64}
+        error: {type: string, maxLength: 1600}
     LicenseTerm:
       type: string
       enum: [month_1, month_6, year_1, perpetual]
@@ -586,6 +659,7 @@ components:
       type: object
       additionalProperties: false
       properties:
+        update: {$ref: '#/components/schemas/ClientUpdateProgress'}
         version: {type: string, maxLength: 64}
         questionCount: {type: integer, minimum: 0, maximum: 1000000}
         catalog: {$ref: '#/components/schemas/CatalogCursor'}

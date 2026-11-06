@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"quizlock.local/server/internal/clientupdate"
 	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/device"
 	"quizlock.local/server/internal/license"
@@ -21,6 +22,7 @@ var resources embed.FS
 
 func templates() (*template.Template, error) {
 	return template.New("pages").Funcs(template.FuncMap{
+		"updateName":  clientupdate.StateLabel,
 		"licenseTerm": license.TermLabel,
 		"licenseState": func(state string) string {
 			return map[string]string{"valid": "有效", "expiring": "即将到期", "expired": "已到期", "not_started": "尚未生效", "unlicensed": "未授权", "invalid": "授权码无效", "wrong_machine": "机器码不匹配"}[state]

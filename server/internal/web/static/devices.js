@@ -30,6 +30,7 @@ function createDeviceRow(device) {
     cells[0].appendChild(document.createElement("br"));
     field(cells[0], "online").className = "tag";
     field(cells[0], "license", "p").className = "form-note";
+    field(cells[0], "version", "p").className = "form-note wrap-cell";
     field(cells[0], "password", "small");
     field(cells[1], "actual");
     cells[1].appendChild(document.createElement("br"));
@@ -52,6 +53,9 @@ function updateDevice(device) {
     set("name", `${device.name} →`);
     set("online", device.online ? "在线" : device.lastSeen ? "离线" : "尚未连接");
     set("password", device.passwordReady ? "" : " 本地管理密码尚未就绪");
+    const updateStates = {idle: "暂无更新", available: "发现新版本", downloading: "正在下载", ready: "等待桌面恢复", installing: "正在安装", succeeded: "更新成功", error: "更新失败，可重试"};
+    const update = device.client?.update;
+    set("version", device.client ? `客户端 ${device.client.version}${update ? " · " + (updateStates[update.state] || "待确认") + (update.targetVersion ? " → " + update.targetVersion : "") + (update.error ? " · " + update.error : "") : ""}` : "");
     const entitlement = device.license;
     const terms = {month_1: "1个月", month_6: "半年", year_1: "1年", perpetual: "永久"};
     set("license", entitlement ? `${entitlement.label}${entitlement.authorized ? " · " + terms[entitlement.term] : ""}${entitlement.expiresAt ? " · " + new Date(entitlement.expiresAt).toLocaleDateString("zh-CN", {timeZone: "Asia/Shanghai"}) : ""}` : "未授权");

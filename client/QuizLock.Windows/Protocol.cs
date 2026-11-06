@@ -15,6 +15,7 @@ namespace QuizLock.Windows
         public string licenseCode;
         public string newPassword;
         public SettingsInput settings;
+        public string releaseId;
     }
 
     public sealed class Reply
@@ -28,6 +29,7 @@ namespace QuizLock.Windows
 
     public sealed class ClientStatus
     {
+        public UpdateInfo update;
         public LicenseInfo license;
         public bool lockOnly;
         public string settingsSource;
@@ -47,6 +49,23 @@ namespace QuizLock.Windows
         public string lastError;
         public bool sessionRunning;
         public List<ReminderInfo> reminders;
+    }
+
+    public sealed class UpdateInfo
+    {
+        public string checkError;
+        public string currentVersion;
+        public UpdateRelease release;
+        public string state;
+        public string targetVersion;
+        public string error;
+    }
+
+    public sealed class UpdateRelease
+    {
+        public string id;
+        public string version;
+        public string notes;
     }
 
     public sealed class ReminderInfo

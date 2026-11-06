@@ -448,6 +448,9 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 	}
 	if input.Client != nil {
 		info := input.Client
+		if info.Update != nil && (len(info.Update.TargetVersion) > 64 || len(info.Update.Error) > 1600 || !slices.Contains([]string{"idle", "available", "downloading", "ready", "installing", "succeeded", "error"}, info.Update.State)) {
+			return result, errors.New("客户端更新状态格式无效")
+		}
 		if len(info.Version) > 64 || info.QuestionCount < 0 || info.QuestionCount > 1000000 || info.PendingAnswers < 0 || info.PendingAnswers > 1000000 || info.IntervalSeconds < 30 || info.IntervalSeconds > 86400 || len(info.LastError) > 1600 || !slices.Contains([]string{"offline", "syncing", "up_to_date", "error", "license_required"}, info.SyncState) {
 			return result, errors.New("客户端状态格式无效")
 		}

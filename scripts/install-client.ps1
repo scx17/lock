@@ -45,7 +45,7 @@ foreach($taskPart in @('Service','Runtime','Agent','Engine','Licenses')) {
     Copy-Item -LiteralPath $taskSource -Destination $taskInstallRoot -Recurse -Force
 }
 foreach($taskScript in @('configure-client.ps1','uninstall-client.ps1')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $taskScript) -Destination $taskInstallRoot -Force}
-foreach($taskNotice in @('SEB-LICENSE.txt','使用说明.md','初始题库核对.md','授权部署说明.md')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $taskNotice) -Destination $taskInstallRoot -Force}
+foreach($taskNotice in @('SEB-LICENSE.txt','使用说明.md','初始题库核对.md','授权部署说明.md','版本更新说明.md','version.json')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $taskNotice) -Destination $taskInstallRoot -Force}
 $taskAcl=New-Object Security.AccessControl.DirectorySecurity
 $taskAcl.SetAccessRuleProtection($true,$false)
 foreach($taskIdentity in @('S-1-5-18','S-1-5-32-544')){
