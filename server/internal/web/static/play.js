@@ -26,16 +26,54 @@ async function request(path, body) {
     return data;
 }
 
+function formatRemain(seconds) {
+    const total = Math.max(0, seconds | 0);
+    const minutes = Math.floor(total / 60);
+    const rest = total % 60;
+    return minutes + ":" + (rest < 10 ? "0" : "") + rest;
+}
+
+function applyHold(view) {
+    const hold = document.getElementById("hold");
+    if (view.holdSeconds == null) {
+        hold.hidden = true;
+        hold.classList.remove("rest");
+        return;
+    }
+    if (view.lockOnly) {
+        hold.hidden = false;
+        hold.classList.add("rest");
+        hold.textContent = view.holdSeconds > 0 ? formatRemain(view.holdSeconds) : "正在解锁";
+        return;
+    }
+    hold.classList.remove("rest");
+    document.getElementById("quiz-instructions").textContent = "每次作答锁定 30 秒。答错立刻换下一题并重新计时，答对也要等这 30 秒走完才解锁。";
+    if (view.passed) {
+        hold.hidden = true;
+        return;
+    }
+    hold.hidden = false;
+    hold.textContent = view.correct
+        ? (view.holdSeconds > 0 ? `还需 ${view.holdSeconds} 秒解锁` : "正在解锁")
+        : (view.holdSeconds > 0 ? `剩余 ${view.holdSeconds} 秒` : "时间已到");
+}
+
 function show(view, wrong = false) {
     current = view;
     pending = undefined;
     answerFields.replaceChildren();
     retry.hidden = true;
-    answerForm.hidden = view.passed || view.lockOnly;
+    answerForm.hidden = view.passed || view.lockOnly || view.correct;
+    applyHold(view);
     if (view.lockOnly) {
-        document.querySelector("#quiz h1").textContent = "本设备已锁定";
-        document.getElementById("quiz-instructions").textContent = "本轮不出题，请使用管理密码或由后台解锁。";
-        document.getElementById("prompt").textContent = "请使用管理密码或由后台解锁";
+        const resting = view.holdSeconds != null;
+        document.querySelector("#quiz .eyebrow").textContent = resting ? "休息锁屏" : "答题之后，继续探索";
+        document.querySelector("#quiz h1").textContent = resting ? "休息一下" : "本设备已锁定";
+        document.title = resting ? "休息锁屏" : "答题时间 · 答题锁屏";
+        document.getElementById("quiz-instructions").textContent = resting
+            ? "没有题目。计时结束自动解锁，也可以用管理密码或后台解锁。"
+            : "本轮不出题，请使用管理密码或由后台解锁。";
+        document.getElementById("prompt").textContent = resting ? "休息中，时间到会自动回到桌面。" : "请使用管理密码或由后台解锁";
         status.textContent = view.message;
         submit.disabled = true;
         return;
@@ -43,6 +81,11 @@ function show(view, wrong = false) {
     if (view.passed) {
         document.getElementById("prompt").textContent = "回答正确！";
         status.textContent = "本轮已通过，请等待设备确认并恢复桌面。";
+        return;
+    }
+    if (view.correct) {
+        document.getElementById("prompt").textContent = "回答正确！";
+        status.textContent = "倒计时结束后解锁。";
         return;
     }
     const question = view.question;
@@ -111,10 +154,30 @@ answerForm.addEventListener("submit", async event => {
         status.textContent = `${error.message} 可重试同一提交，或重新加载当前题。`;
         if (error.status === 409 || error.status === 404) { pending = undefined; }
         retry.hidden = false;
-    } finally { busy = false; submit.disabled = !current || current.passed || current.lockOnly; }
+    } finally { busy = false; submit.disabled = !current || current.passed || current.correct || current.lockOnly; }
 });
 retry.addEventListener("click", load);
 load();
+setInterval(async () => {
+    if (busy || !current || current.passed) return;
+    if (current.lockOnly && current.holdSeconds == null) return;
+    try {
+        const view = await request("/api/quiz/current");
+        if (view.lockOnly && view.holdSeconds != null) {
+            current = view;
+            applyHold(view);
+            status.textContent = view.message || "";
+            return;
+        }
+        if (current.lockOnly) return;
+        if ((current.assignmentId && view.assignmentId === current.assignmentId && !view.correct && !view.passed) || (current.correct && view.correct && !view.passed)) {
+            current.holdSeconds = view.holdSeconds;
+            applyHold(view);
+            return;
+        }
+        if (view.correct || view.passed || view.assignmentId !== current.assignmentId) show(view);
+    } catch { /* 保持当前题面，提交时再报告错误。 */ }
+}, 500);
 
 if (quiz.dataset.offlineClient === "true") {
     const updateClientInfo = async () => {
@@ -122,7 +185,10 @@ if (quiz.dataset.offlineClient === "true") {
             const response = await fetch("/api/client/info", {cache: "no-store"});
             if (!response.ok) return;
             const info = await response.json();
-            document.getElementById("client-info").textContent = `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 本地题库 ${info.questionCount} 道 · 每轮 ${info.intervalSeconds} 秒`;
+            const resting = current && current.lockOnly && current.holdSeconds != null;
+            document.getElementById("client-info").textContent = resting
+                ? `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 休息 10 分钟`
+                : `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 本地题库 ${info.questionCount} 道 · 每轮 ${info.intervalSeconds} 秒`;
         } catch { }
     };
     updateClientInfo();

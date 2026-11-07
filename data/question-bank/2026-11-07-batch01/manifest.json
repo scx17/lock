@@ -1,0 +1,283 @@
+{
+  "provider": "tizhuang",
+  "quota_date": "2026-11-07",
+  "created_at": "2026-11-07T01:37:34+00:00",
+  "target": 200,
+  "quota_before": {
+    "plan": "free",
+    "date": "2026-11-07",
+    "daily_limit": 200,
+    "used": 0,
+    "remaining": 200
+  },
+  "requests": [
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 20,
+        "random_order": "false",
+        "edition_id": 139,
+        "auto_gradable": "true",
+        "has_images": "false"
+      },
+      "started_at": "2026-11-07T01:37:43+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 0,
+        "remaining": 200
+      },
+      "finished_at": "2026-11-07T01:37:45+00:00",
+      "returned": 0,
+      "new_records": 0,
+      "response_file": "response-01.json",
+      "quota_used_today": 0,
+      "quota_remaining_today": 200
+    },
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 40,
+        "random_order": "false",
+        "edition_id": 139,
+        "has_images": "false"
+      },
+      "started_at": "2026-11-07T01:37:48+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 0,
+        "remaining": 200
+      },
+      "finished_at": "2026-11-07T01:37:49+00:00",
+      "returned": 0,
+      "new_records": 0,
+      "response_file": "response-02.json",
+      "quota_used_today": 0,
+      "quota_remaining_today": 200
+    },
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 40,
+        "random_order": "false",
+        "edition_id": 139
+      },
+      "started_at": "2026-11-07T01:37:52+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 0,
+        "remaining": 200
+      },
+      "finished_at": "2026-11-07T01:37:54+00:00",
+      "returned": 0,
+      "new_records": 0,
+      "response_file": "response-03.json",
+      "quota_used_today": 0,
+      "quota_remaining_today": 200
+    },
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 40,
+        "random_order": "false",
+        "has_images": "false"
+      },
+      "started_at": "2026-11-07T01:37:57+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 0,
+        "remaining": 200
+      },
+      "finished_at": "2026-11-07T01:37:59+00:00",
+      "returned": 40,
+      "new_records": 40,
+      "response_file": "response-04.json",
+      "quota_used_today": 40,
+      "quota_remaining_today": 160
+    },
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 40,
+        "limit": 40,
+        "random_order": "false",
+        "has_images": "false"
+      },
+      "started_at": "2026-11-07T01:38:01+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 40,
+        "remaining": 160
+      },
+      "finished_at": "2026-11-07T01:38:03+00:00",
+      "returned": 40,
+      "new_records": 40,
+      "response_file": "response-05.json",
+      "quota_used_today": 80,
+      "quota_remaining_today": 120
+    },
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 80,
+        "limit": 20,
+        "random_order": "false",
+        "has_images": "false"
+      },
+      "started_at": "2026-11-07T01:38:06+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 80,
+        "remaining": 120
+      },
+      "finished_at": "2026-11-07T01:38:08+00:00",
+      "returned": 20,
+      "new_records": 20,
+      "response_file": "response-06.json",
+      "quota_used_today": 100,
+      "quota_remaining_today": 100
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 40,
+        "random_order": "false",
+        "edition_id": 143,
+        "auto_gradable": "true",
+        "has_images": "false"
+      },
+      "started_at": "2026-11-07T01:38:10+00:00",
+      "quota_before": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 100,
+        "remaining": 100
+      },
+      "finished_at": "2026-11-07T01:38:16+00:00",
+      "returned": 40,
+      "new_records": 40,
+      "response_file": "response-07.json",
+      "quota_used_today": 140,
+      "quota_remaining_today": 60
+    }
+  ],
+  "status": "needs_review",
+  "subject_progress": {
+    "1": {
+      "variant": 3,
+      "offset": 100
+    },
+    "2": {
+      "variant": 0,
+      "offset": 40
+    }
+  },
+  "saved_count": 140,
+  "updated_at": "2026-11-07T01:39:26+00:00",
+  "quota_after": {
+    "plan": "free",
+    "date": "2026-11-07",
+    "daily_limit": 200,
+    "used": 140,
+    "remaining": 60
+  },
+  "incidents": [
+    {
+      "failed_request": {
+        "subject_id": 2,
+        "parameters": {
+          "subject_id": 2,
+          "grade_id": 121,
+          "offset": 40,
+          "limit": 40,
+          "random_order": "false",
+          "edition_id": 143,
+          "auto_gradable": "true",
+          "has_images": "false"
+        },
+        "started_at": "2026-11-07T01:38:18+00:00",
+        "quota_before": {
+          "plan": "free",
+          "date": "2026-11-07",
+          "daily_limit": 200,
+          "used": 140,
+          "remaining": 60
+        }
+      },
+      "http_status": 500,
+      "reconciled_quota": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 140,
+        "remaining": 60
+      }
+    },
+    {
+      "error_type": "HTTPError",
+      "http_status": 500,
+      "updated_at": "2026-11-07T01:38:39+00:00",
+      "quota_after": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 140,
+        "remaining": 60
+      }
+    }
+  ],
+  "pending_request": {
+    "subject_id": 2,
+    "parameters": {
+      "subject_id": 2,
+      "grade_id": 121,
+      "offset": 40,
+      "limit": 40,
+      "random_order": "false",
+      "edition_id": 143,
+      "auto_gradable": "true",
+      "has_images": "false"
+    },
+    "started_at": "2026-11-07T01:39:04+00:00",
+    "quota_before": {
+      "plan": "free",
+      "date": "2026-11-07",
+      "daily_limit": 200,
+      "used": 140,
+      "remaining": 60
+    }
+  },
+  "error_type": "HTTPError",
+  "http_status": 500
+}

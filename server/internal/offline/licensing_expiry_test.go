@@ -45,6 +45,10 @@ func TestExpiryFinishesCurrentCycleThenLocksWithoutQuestions(t *testing.T) {
 	if _, err := e.Answer(ctx, current.Token, correctAnswer(t, e, "finish")); err != nil {
 		t.Fatal(err)
 	}
+	clock.advance(30 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if err := e.Restored(ctx, current.CycleID); err != nil {
 		t.Fatal(err)
 	}

@@ -43,6 +43,13 @@ func TestUnlicensedLocksWithoutQuestionsAndPasswordRemainsAvailable(t *testing.T
 	if _, err := e.Answer(ctx, s.Token, quiz.AnswerInput{RequestID: "fake", AssignmentID: "fake", ChoiceIDs: []string{"A"}}); !errors.Is(err, license.ErrRequired) {
 		t.Fatal("未授权仍接受答案", err)
 	}
+	clock.advance(restDuration)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if e.Authorized(s.Token) || status(t, e).Phase == "Restoring" || status(t, e).RestoreAuthorized {
+		t.Fatal("未授权锁屏被休息计时解开")
+	}
 	var count int
 	if err := e.DB.QueryRow("SELECT count(*) FROM pending_answers").Scan(&count); err != nil || count != 0 {
 		t.Fatal("无题锁屏产生作答统计", count, err)

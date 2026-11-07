@@ -15,6 +15,8 @@ namespace QuizLock.Agent
     {
         private readonly Forms.NotifyIcon tray = new Forms.NotifyIcon();
         private readonly DispatcherTimer timer = new DispatcherTimer();
+        private readonly SystemMute systemMute = new SystemMute();
+        private readonly PlaybackPause playback = new PlaybackPause();
         private Process runtime;
         private bool busy;
         private bool licensePrompted;
@@ -73,8 +75,11 @@ namespace QuizLock.Agent
                 tray.Text = "答题锁屏 · " + phase + " · " + state.questionCount + "题" + (state.connected ? " · 在线" : " · 离线");
                 if (state.license?.authorized != true) tray.Text = "答题锁屏 · " + phase + " · " + (state.license?.label ?? "未授权") + " · 不出题";
                 else if (state.license.state == "expiring") tray.Text = "答题锁屏 · " + phase + " · 授权即将到期";
-                if (state.phase != "Locked" && state.phase != "StartingQuiz") ReminderWindow.Present(state.reminders);
-                if ((state.phase == "StartingQuiz" || state.phase == "Locked") && !string.IsNullOrEmpty(state.playUrl) && (runtime == null || runtime.HasExited))
+                var locked = state.phase == "StartingQuiz" || state.phase == "Locked";
+                systemMute.Apply(locked);
+                playback.Apply(locked, !ExamShellRunning());
+                if (!locked) ReminderWindow.Present(state.reminders);
+                if (locked && !string.IsNullOrEmpty(state.playUrl) && (runtime == null || runtime.HasExited))
                 {
                     var profile = state.profilePath;
                     if (string.IsNullOrEmpty(profile)) return;
@@ -90,6 +95,12 @@ namespace QuizLock.Agent
             }
             catch (Exception) { tray.Text = "答题锁屏 · 等待恢复当前周期"; }
             finally { busy = false; }
+        }
+
+        private bool ExamShellRunning()
+        {
+            if (runtime != null && !runtime.HasExited) return true;
+            return Process.GetProcessesByName("SafeExamBrowser").Length > 0 || Process.GetProcessesByName("SafeExamBrowser.Client").Length > 0;
         }
 
         private void Password()

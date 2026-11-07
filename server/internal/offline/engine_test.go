@@ -86,7 +86,6 @@ func correctAnswer(t *testing.T, e *Engine, request string) quiz.AnswerInput {
 	}
 	return input
 }
-
 func TestFirstRunOfflineDefaultCycleAndAnswers(t *testing.T) {
 	e, c := openTest(t)
 	ctx := context.Background()
@@ -94,7 +93,7 @@ func TestFirstRunOfflineDefaultCycleAndAnswers(t *testing.T) {
 		t.Fatal(err)
 	}
 	initial := status(t, e)
-	if initial.IntervalSeconds != 300 || initial.QuestionCount != 8 || initial.Phase != "Counting" || initial.Connected {
+	if initial.IntervalSeconds != 300 || initial.RemainingSeconds != 300 || initial.QuestionCount != 8 || initial.Phase != "Counting" || initial.Connected {
 		t.Fatalf("首次离线默认值错误: %+v", initial)
 	}
 	pool, err := readPool(ctx, e.DB, initial.CycleID)
@@ -113,29 +112,50 @@ func TestFirstRunOfflineDefaultCycleAndAnswers(t *testing.T) {
 		t.Fatal(err)
 	}
 	locked := status(t, e)
-	if locked.Phase != "StartingQuiz" || locked.Token == "" {
-		t.Fatal("五分钟未进入本轮", locked)
+	if locked.Phase != "StartingQuiz" || locked.LockOnly || locked.Token == "" {
+		t.Fatal("五分钟未进入答题", locked)
 	}
 	first, err := e.Current(ctx, locked.Token)
-	if err != nil {
+	if err != nil || first.Question == nil {
 		t.Fatal(err)
 	}
 	raw, _ := json.Marshal(first)
 	if strings.Contains(string(raw), `"answer"`) {
 		t.Fatal("浏览器获取标准答案")
 	}
+	c.advance(30 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if status(t, e).Phase != "StartingQuiz" || e.Authorized(locked.Token) {
+		t.Fatal("未答对却因倒计时解锁")
+	}
 	wrong := quiz.AnswerInput{RequestID: "wrong", AssignmentID: first.AssignmentID, ChoiceIDs: []string{"X"}}
 	next, err := e.Answer(ctx, locked.Token, wrong)
-	if err != nil || next.Question.ID == first.Question.ID {
-		t.Fatal("离线答错未换题", err)
+	if err != nil || next.Question == nil || next.Question.ID == first.Question.ID || next.HoldSeconds == nil || *next.HoldSeconds != 30 {
+		t.Fatal("离线答错未换题或未重新计时", err)
 	}
 	replay, err := e.Answer(ctx, locked.Token, wrong)
 	if err != nil || replay.AssignmentID != next.AssignmentID || status(t, e).PendingAnswers != 1 {
 		t.Fatal("离线重试重复计数", err)
 	}
 	passed, err := e.Answer(ctx, locked.Token, correctAnswer(t, e, "pass"))
-	if err != nil || !passed.Passed || !e.Authorized(locked.Token) {
-		t.Fatal("断网不能判题通过", err)
+	if err != nil || passed.Passed || !passed.Correct || passed.HoldSeconds == nil || *passed.HoldSeconds != 30 || e.Authorized(locked.Token) {
+		t.Fatal("答对后不应立即解锁", err)
+	}
+	c.advance(29 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if e.Authorized(locked.Token) || status(t, e).Phase == "Restoring" {
+		t.Fatal("未满 30 秒就解锁")
+	}
+	c.advance(time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if status(t, e).Phase != "Restoring" || !e.Authorized(locked.Token) {
+		t.Fatal("答对满 30 秒未解锁")
 	}
 	if err := e.Restored(ctx, locked.CycleID); err != nil {
 		t.Fatal(err)
@@ -152,6 +172,111 @@ func TestFirstRunOfflineDefaultCycleAndAnswers(t *testing.T) {
 	}
 	if _, err := e.Current(ctx, locked.Token); !errors.Is(err, quiz.ErrNotFound) {
 		t.Fatal("旧答题令牌仍有效", err)
+	}
+}
+
+func TestRestLockPausesQuizCountdown(t *testing.T) {
+	e, c := openTest(t)
+	ctx := context.Background()
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	c.advance(100 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if status(t, e).Phase != "Counting" || status(t, e).RemainingSeconds != 200 {
+		t.Fatal("出题间隔被休息改掉")
+	}
+	e.state.RestElapsed = int64(restInterval) - int64(50*time.Second)
+	c.advance(50 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	resting := status(t, e)
+	view, err := e.Current(ctx, resting.Token)
+	if err != nil || resting.Phase != "StartingQuiz" || !view.LockOnly || view.Question != nil || view.HoldSeconds == nil || *view.HoldSeconds != int(restDuration/time.Second) {
+		t.Fatal("半小时未进入无题休息", resting, view, err)
+	}
+	if resting.RemainingSeconds != 150 {
+		t.Fatal("休息改了出题剩余时间", resting.RemainingSeconds)
+	}
+	if _, err := e.Answer(ctx, resting.Token, quiz.AnswerInput{RequestID: "rest", AssignmentID: "rest", ChoiceIDs: []string{"A"}}); !errors.Is(err, license.ErrRequired) {
+		t.Fatal("休息锁屏接受了答题", err)
+	}
+	c.advance(restDuration - time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if e.Authorized(resting.Token) {
+		t.Fatal("未满 10 分钟就解锁")
+	}
+	c.advance(time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if !e.Authorized(resting.Token) || !status(t, e).RestoreAuthorized {
+		t.Fatal("休息满 10 分钟未解锁")
+	}
+	if err := e.Restored(ctx, resting.CycleID); err != nil {
+		t.Fatal(err)
+	}
+	resumed := status(t, e)
+	if resumed.Phase != "Counting" || resumed.CycleID != resting.CycleID || resumed.RemainingSeconds != 150 || resumed.LockOnly {
+		t.Fatal("休息结束没有回到原来的出题倒计时", resumed)
+	}
+	c.advance(150 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	quizLock := status(t, e)
+	question, err := e.Current(ctx, quizLock.Token)
+	if err != nil || quizLock.Phase != "StartingQuiz" || quizLock.LockOnly || question.Question == nil {
+		t.Fatal("休息后没有按原间隔出题", quizLock, question, err)
+	}
+}
+
+func TestQuizStillStartsWhenRestIsAlsoDue(t *testing.T) {
+	e, c := openTest(t)
+	ctx := context.Background()
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	c.advance(299 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	e.state.RestElapsed = int64(restInterval) - int64(time.Second)
+	c.advance(time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	locked := status(t, e)
+	first, err := e.Current(ctx, locked.Token)
+	if err != nil || locked.LockOnly || first.Question == nil || first.HoldSeconds == nil || *first.HoldSeconds != 30 {
+		t.Fatal("出题和休息同时到期时没有先出题", locked, first, err)
+	}
+	if _, err := e.Answer(ctx, locked.Token, correctAnswer(t, e, "pass")); err != nil {
+		t.Fatal(err)
+	}
+	c.advance(answerHold)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Restored(ctx, locked.CycleID); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	resting := status(t, e)
+	view, err := e.Current(ctx, resting.Token)
+	if err != nil || !view.LockOnly || view.Question != nil || resting.RemainingSeconds != 300 {
+		t.Fatal("答完后没有接着休息，或新的出题倒计时被消耗", resting, view, err)
+	}
+	ok, err := e.Password(ctx, "test-only-password-4421")
+	if err != nil || !ok || status(t, e).Mode != "suspended" || !status(t, e).RestoreAuthorized {
+		t.Fatal("休息中的管理密码没有解锁", err)
 	}
 }
 
@@ -237,7 +362,7 @@ func TestSleepWallClockAndRebootDoNotResetCycle(t *testing.T) {
 	if err := e.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if status(t, e).Phase != "StartingQuiz" {
-		t.Fatal("恢复检查点后未按剩余时间到期")
+	if status(t, e).Phase != "StartingQuiz" || status(t, e).LockOnly {
+		t.Fatal("恢复检查点后未按剩余时间出题")
 	}
 }

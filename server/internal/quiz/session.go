@@ -33,6 +33,8 @@ type View struct {
 	AssignmentID string          `json:"assignmentId,omitempty"`
 	Question     *PublicQuestion `json:"question,omitempty"`
 	Passed       bool            `json:"passed"`
+	Correct      bool            `json:"correct,omitempty"`
+	HoldSeconds  *int            `json:"holdSeconds,omitempty"`
 }
 
 type Session struct {

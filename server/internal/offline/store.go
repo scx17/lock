@@ -74,6 +74,10 @@ type localState struct {
 	AssignmentID         string             `json:"assignmentId"`
 	Reason               string             `json:"reason"`
 	Elapsed              int64              `json:"elapsed"`
+	RestElapsed          int64              `json:"restElapsed"`
+	HoldElapsed          int64              `json:"holdElapsed"`
+	HoldStarted          bool               `json:"holdStarted"`
+	AnsweredCorrect      bool               `json:"answeredCorrect"`
 	Boot                 string             `json:"boot"`
 	Tick                 int64              `json:"tick"`
 	CleanStop            bool               `json:"cleanStop"`

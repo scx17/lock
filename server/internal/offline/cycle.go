@@ -14,6 +14,12 @@ import (
 	"quizlock.local/server/internal/quiz"
 )
 
+const (
+	answerHold   = 30 * time.Second
+	restInterval = 30 * time.Minute
+	restDuration = 10 * time.Minute
+)
+
 func (e *Engine) beginCycle(ctx context.Context, tx *sql.Tx, s *localState) error {
 	policy := s.PendingPolicy
 	s.AppliedSource = "server"
@@ -44,6 +50,9 @@ func (e *Engine) beginCycle(ctx context.Context, tx *sql.Tx, s *localState) erro
 	s.CycleID = uuid.NewString()
 	s.Token = rand.Text() + rand.Text()
 	s.Elapsed = 0
+	s.HoldElapsed = 0
+	s.HoldStarted = false
+	s.AnsweredCorrect = false
 	s.Index = -1
 	s.AssignmentID = ""
 	s.Reason = ""
@@ -73,7 +82,14 @@ func (e *Engine) Tick(ctx context.Context) error {
 	before := e.state.Phase
 	clean := e.state.CleanStop
 	if !clean && e.state.Phase == "Counting" && e.state.Boot == boot && tick >= e.state.Tick {
-		e.state.Elapsed += tick - e.state.Tick
+		delta := tick - e.state.Tick
+		e.state.Elapsed += delta
+		if !e.state.LockOnly {
+			e.state.RestElapsed += delta
+		}
+	}
+	if !clean && e.state.HoldStarted && (e.state.Reason == "rest" || !e.state.LockOnly) && (e.state.Phase == "StartingQuiz" || e.state.Phase == "Locked") && e.state.Boot == boot && tick >= e.state.Tick {
+		e.state.HoldElapsed += tick - e.state.Tick
 	}
 	e.state.Boot, e.state.Tick = boot, tick
 	e.state.CleanStop = false
@@ -98,6 +114,35 @@ func (e *Engine) Tick(ctx context.Context) error {
 				return err
 			}
 			s.Index, s.AssignmentID, s.Phase = index, uuid.NewString(), "StartingQuiz"
+			s.HoldElapsed, s.HoldStarted, s.AnsweredCorrect = 0, false, false
+			return nil
+		})
+	}
+	if e.state.Mode == "enabled" && !e.state.LockOnly && e.state.Phase == "Counting" && e.state.RestElapsed >= int64(restInterval) {
+		return e.persist(ctx, func(_ *sql.Tx, s *localState) error {
+			if s.LockOnly || s.Phase != "Counting" || s.RestElapsed < int64(restInterval) {
+				return nil
+			}
+			s.Phase, s.Reason = "StartingQuiz", "rest"
+			s.LockOnly = true
+			s.RestElapsed = 0
+			s.HoldElapsed, s.HoldStarted, s.AnsweredCorrect = 0, true, false
+			return nil
+		})
+	}
+	if e.state.Mode == "enabled" && e.state.Reason == "rest" && (e.state.Phase == "StartingQuiz" || e.state.Phase == "Locked") && e.state.HoldElapsed >= int64(restDuration) {
+		return e.persist(ctx, func(_ *sql.Tx, s *localState) error {
+			if s.Reason == "rest" && (s.Phase == "StartingQuiz" || s.Phase == "Locked") && s.HoldElapsed >= int64(restDuration) {
+				s.Phase, s.Reason = "Restoring", "rested"
+			}
+			return nil
+		})
+	}
+	if e.state.Mode == "enabled" && !e.state.LockOnly && e.state.AnsweredCorrect && (e.state.Phase == "StartingQuiz" || e.state.Phase == "Locked") && e.state.HoldElapsed >= int64(answerHold) {
+		return e.persist(ctx, func(_ *sql.Tx, s *localState) error {
+			if s.AnsweredCorrect && (s.Phase == "StartingQuiz" || s.Phase == "Locked") && s.HoldElapsed >= int64(answerHold) {
+				s.Phase, s.Reason = "Restoring", "passed"
+			}
 			return nil
 		})
 	}
@@ -111,7 +156,20 @@ func currentView(s localState, pool []CachedQuestion) (quiz.View, error) {
 	result := quiz.View{SessionID: s.CycleID, AssignmentID: s.AssignmentID}
 	if s.LockOnly && (s.Phase == "StartingQuiz" || s.Phase == "Locked") {
 		result.LockOnly = true
+		if s.Reason == "rest" {
+			seconds := restSeconds(s)
+			result.HoldSeconds = &seconds
+			result.Message = "休息 10 分钟，没有题目。时间到自动解锁，也可以用管理密码或后台解锁。"
+			return result, nil
+		}
 		result.Message = "本轮为无题锁屏。请使用 Ctrl+Q 输入管理密码，或由后台解锁。"
+		return result, nil
+	}
+	if s.Phase == "Restoring" && s.Reason == "rested" {
+		result.LockOnly = true
+		seconds := 0
+		result.HoldSeconds = &seconds
+		result.Message = "休息结束，正在解锁。"
 		return result, nil
 	}
 	if s.Phase == "Restoring" && s.Reason == "passed" {
@@ -122,9 +180,38 @@ func currentView(s localState, pool []CachedQuestion) (quiz.View, error) {
 	if (s.Phase != "StartingQuiz" && s.Phase != "Locked") || s.Index < 0 || s.Index >= len(pool) {
 		return result, quiz.ErrConflict
 	}
+	if s.AnsweredCorrect {
+		seconds := holdSeconds(s)
+		result.Correct = true
+		result.HoldSeconds = &seconds
+		result.AssignmentID = ""
+		result.Message = "回答正确，倒计时结束后解锁。"
+		return result, nil
+	}
 	q := quiz.Project(pool[s.Index].Question.Core.Model())
 	result.Question = &q
+	seconds := holdSeconds(s)
+	result.HoldSeconds = &seconds
 	return result, nil
+}
+
+func remainingSeconds(limit time.Duration, elapsed int64, started bool) int {
+	if !started {
+		return int(limit / time.Second)
+	}
+	left := int64(limit) - elapsed
+	if left <= 0 {
+		return 0
+	}
+	return int((left + int64(time.Second) - 1) / int64(time.Second))
+}
+
+func holdSeconds(s localState) int {
+	return remainingSeconds(answerHold, s.HoldElapsed, s.HoldStarted)
+}
+
+func restSeconds(s localState) int {
+	return remainingSeconds(restDuration, s.HoldElapsed, s.HoldStarted)
 }
 func (e *Engine) Current(ctx context.Context, token string) (quiz.View, error) {
 	e.mu.Lock()
@@ -135,6 +222,11 @@ func (e *Engine) Current(ctx context.Context, token string) (quiz.View, error) {
 	pool, err := readPool(ctx, e.DB, e.state.CycleID)
 	if err != nil {
 		return quiz.View{}, err
+	}
+	if !e.state.LockOnly && !e.state.HoldStarted && (e.state.Phase == "StartingQuiz" || e.state.Phase == "Locked") {
+		// 倒计时从页面第一次取题开始，SEB 启动不计入这 30 秒。
+		e.state.HoldStarted = true
+		e.state.HoldElapsed = 0
 	}
 	return currentView(e.state, pool)
 }
@@ -178,7 +270,7 @@ func (e *Engine) Answer(ctx context.Context, token string, input quiz.AnswerInpu
 		if err != nil {
 			return err
 		}
-		if view.Passed || input.AssignmentID != s.AssignmentID {
+		if view.Passed || s.AnsweredCorrect || input.AssignmentID != s.AssignmentID {
 			return quiz.ErrConflict
 		}
 		q := pool[s.Index]
@@ -197,13 +289,21 @@ func (e *Engine) Answer(ctx context.Context, token string, input quiz.AnswerInpu
 			return err
 		}
 		if correct {
-			s.Phase, s.Reason = "Restoring", "passed"
+			s.AnsweredCorrect = true
+			if !s.HoldStarted {
+				s.HoldStarted = true
+				s.HoldElapsed = 0
+			}
+			if s.HoldElapsed >= int64(answerHold) {
+				s.Phase, s.Reason = "Restoring", "passed"
+			}
 		} else {
 			index, err := pick(ctx, tx, pool, s.Index)
 			if err != nil {
 				return err
 			}
 			s.Index, s.AssignmentID = index, uuid.NewString()
+			s.HoldStarted, s.HoldElapsed, s.AnsweredCorrect = true, 0, false
 		}
 		result, err = currentView(*s, pool)
 		if err != nil {
@@ -218,6 +318,7 @@ func (e *Engine) Answer(ctx context.Context, token string, input quiz.AnswerInpu
 
 func suspend(s *localState, id string) {
 	s.Mode, s.SuspensionID = "suspended", id
+	s.RestElapsed = 0
 	if s.CycleID != "" {
 		s.Phase, s.Reason = "Restoring", "suspended"
 	} else {
@@ -242,7 +343,7 @@ func (e *Engine) Password(ctx context.Context, password string) (bool, error) {
 func (e *Engine) Authorized(token string) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return token != "" && token == e.state.Token && e.state.Phase == "Restoring" && (e.state.Reason == "passed" || e.state.Reason == "suspended")
+	return token != "" && token == e.state.Token && e.state.Phase == "Restoring" && (e.state.Reason == "passed" || e.state.Reason == "suspended" || e.state.Reason == "rested")
 }
 func (e *Engine) Started(ctx context.Context, cycle string) error {
 	e.mu.Lock()
@@ -265,8 +366,17 @@ func (e *Engine) Restored(ctx context.Context, cycle string) error {
 		return quiz.ErrConflict
 	}
 	return e.persist(ctx, func(tx *sql.Tx, s *localState) error {
+		if s.Reason == "rested" {
+			s.Reason = ""
+			s.HoldElapsed = 0
+			s.HoldStarted, s.AnsweredCorrect = false, false
+			s.Phase = "Counting"
+			s.LockOnly = !e.licenseInfoLocked(*s).Authorized
+			return nil
+		}
 		s.CycleID, s.Token, s.AssignmentID, s.Reason = "", "", "", ""
-		s.Elapsed = 0
+		s.Elapsed, s.HoldElapsed = 0, 0
+		s.HoldStarted, s.AnsweredCorrect = false, false
 		s.Index = -1
 		if s.Mode == "suspended" {
 			s.Phase = "Exempt"

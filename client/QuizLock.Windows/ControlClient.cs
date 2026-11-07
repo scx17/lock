@@ -1,8 +1,6 @@
 using System;
 using System.Diagnostics;
-using System.IdentityModel.Claims;
 using System.Net.Security;
-using System.Security.Principal;
 using System.ServiceModel;
 using System.Web.Script.Serialization;
 using SafeExamBrowser.Communication.Contracts.QuizLock;
@@ -24,9 +22,9 @@ namespace QuizLock.Windows
             };
             binding.Security.Transport.ProtectionLevel = ProtectionLevel.EncryptAndSign;
             binding.ReaderQuotas.MaxStringContentLength = 1024 * 1024;
-            var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
-            var identity = EndpointIdentity.CreateIdentity(Claim.CreateWindowsSidClaim(system));
-            var endpoint = new EndpointAddress(new Uri("net.pipe://localhost/quizlock/service/quizlock"), identity);
+            // 命名管道只协商 UPN/SPN。用 SYSTEM 的 SID 做终结点标识会在调用前失败，
+            // 托盘因此永远拉不起锁屏。LocalSystem 能以 host/<机器名> 通过协商。
+            var endpoint = new EndpointAddress(new Uri("net.pipe://localhost/quizlock/service/quizlock"), EndpointIdentity.CreateSpnIdentity("host/" + Environment.MachineName));
             var factory = new ChannelFactory<IQuizLockCommunication>(binding, endpoint);
             IClientChannel channel = null;
             try

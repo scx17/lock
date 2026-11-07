@@ -57,7 +57,7 @@ func (e *Engine) Status(ctx context.Context) (Status, error) {
 		return result, err
 	}
 	result.RemainingSeconds = max(0, int64(s.Policy.IntervalSeconds)-(s.Elapsed/int64(time.Second)))
-	result.RestoreAuthorized = s.Phase == "Restoring" && (s.Reason == "passed" || s.Reason == "suspended")
+	result.RestoreAuthorized = s.Phase == "Restoring" && (s.Reason == "passed" || s.Reason == "suspended" || s.Reason == "rested")
 	if s.Phase == "StartingQuiz" || s.Phase == "Locked" {
 		result.PlayURL = e.address + "/play/" + s.Token
 	}

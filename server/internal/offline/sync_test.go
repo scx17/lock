@@ -49,8 +49,8 @@ func TestOfflineReconnectUpdatesAndUploadsExactlyOnce(t *testing.T) {
 	e.Tick(ctx)
 	game := status(t, e)
 	current, err := e.Current(ctx, game.Token)
-	if err != nil {
-		t.Fatal(err)
+	if err != nil || current.Question == nil {
+		t.Fatal("到点没有出题", current, err)
 	}
 	if _, err := e.Answer(ctx, game.Token, quiz.AnswerInput{RequestID: "offline-wrong", AssignmentID: current.AssignmentID, ChoiceIDs: []string{"X"}}); err != nil {
 		t.Fatal(err)
@@ -106,6 +106,10 @@ func TestOfflineReconnectUpdatesAndUploadsExactlyOnce(t *testing.T) {
 	reported, err := devices.Get(ctx, e.state.DeviceID)
 	if err != nil || !reported.Online || reported.Client == nil || reported.Client.QuestionCount != 7 || reported.Client.PendingAnswers != 0 {
 		t.Fatal("后台未显示真实客户端状态", reported, err)
+	}
+	c.advance(30 * time.Second)
+	if err := e.Tick(ctx); err != nil {
+		t.Fatal(err)
 	}
 	if err := e.Restored(ctx, game.CycleID); err != nil {
 		t.Fatal(err)
