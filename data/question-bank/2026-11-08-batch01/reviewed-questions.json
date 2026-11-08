@@ -1,0 +1,4208 @@
+{
+  "metadata": {
+    "date": "2026-11-08",
+    "rawRecords": 200,
+    "uniqueSourceIDs": 100,
+    "reviewedSourceIDs": 33,
+    "reviewedAtomicQuestions": 94,
+    "existingWindowsQuestions": 162,
+    "newWindowsQuestions": 94,
+    "questionTypes": {
+      "short_text": 49,
+      "true_false": 4,
+      "single_choice": 41
+    },
+    "unselectedSources": [
+      {
+        "sourceProviderId": 7027313,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7027605,
+        "type": "阅读理解",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7027841,
+        "type": "默写题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7027861,
+        "type": "默写题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7028524,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7028546,
+        "type": "写句子",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7028568,
+        "type": "口语交际，情景问答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7030290,
+        "type": "默写题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 4770760,
+        "type": "计算题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 4771032,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 4771043,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7047985,
+        "type": "口语交际，情景问答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7048033,
+        "type": "画图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7048044,
+        "type": "画图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7048072,
+        "type": "连线题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7048621,
+        "type": "阅读理解",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7049142,
+        "type": "连线题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7049333,
+        "type": "连线题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7049495,
+        "type": "连线题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1178,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1278,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7066290,
+        "type": "默写题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7066612,
+        "type": "阅读理解",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7066728,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7067810,
+        "type": "默写题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7067891,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7067909,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7067981,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7068868,
+        "type": "写句子",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7068912,
+        "type": "写句子",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7069462,
+        "type": "写句子",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 391,
+        "type": "作图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1324,
+        "type": "作图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1349,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1376,
+        "type": "作图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1687,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7077619,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7077811,
+        "type": "阅读理解",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7079684,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7079745,
+        "type": "连线题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7079949,
+        "type": "改错题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7079960,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7079979,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7079990,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7081105,
+        "type": "写句子",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 216,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 278,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 416,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 723,
+        "type": "作图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1147,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1361,
+        "type": "计算题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 1420,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7037267,
+        "type": "语言表达",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7037355,
+        "type": "选择题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7037367,
+        "type": "语言表达",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7037721,
+        "type": "语言表达",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7057285,
+        "type": "选择题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7057309,
+        "type": "选择题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 7064100,
+        "type": "选择题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 11,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 22,
+        "type": "计算题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 53,
+        "type": "作图题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 75,
+        "type": "解答题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 124,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 172,
+        "type": "选择题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 194,
+        "type": "填空题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      },
+      {
+        "sourceProviderId": 199,
+        "type": "综合题",
+        "reason": "图片、主观开放答案、结构不完整或尚未完成逐项核验，保留原文待审核。"
+      }
+    ],
+    "note": "题目内容和判分答案已复核，未伪造原学校教材、上下册或课次映射；本次作为本地题库增量。"
+  },
+  "items": [
+    {
+      "sourceProviderId": 4770476,
+      "part": "father-age",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "768dc9947d09d40ced771ef072d87508b58b8950d94ab92abba7b54db3b2c2fb",
+      "question": {
+        "id": "tz-4770476-father-age",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "乐乐今年7岁，爸爸的年龄是他的6倍。爸爸今年多少岁？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "42"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4770476,
+      "part": "age-difference",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "768dc9947d09d40ced771ef072d87508b58b8950d94ab92abba7b54db3b2c2fb",
+      "question": {
+        "id": "tz-4770476-age-difference",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "乐乐今年7岁，爸爸的年龄是他的6倍。爸爸比乐乐大多少岁？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "35"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4770657,
+      "part": "result",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "893211408328b77e94aa6b7aa0c3b71b8817b8cb2f4aa9596015a626110aef72",
+      "question": {
+        "id": "tz-4770657-result",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "48是8的几倍？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "6"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4770736,
+      "part": "result",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "c31808d7e07d178f01d165cc873527e080fc1e71bb1439cb4a677d9988442423",
+      "question": {
+        "id": "tz-4770736-result",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "把72平均分成8份，每份是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "9"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4770856,
+      "part": "result",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "afd6c7595868cdafc2ed3dc2806238257c5b1cedeaa91ad6a4cfd43a00365896",
+      "question": {
+        "id": "tz-4770856-result",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "把30元平均分成6份，每份是多少元？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "5"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4770928,
+      "part": "result",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "e9cd26e880add8d23ee99b467db2395b19ea41f351905c69240a2f277b061a5a",
+      "question": {
+        "id": "tz-4770928-result",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "36里面有几个9？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "4"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4770939,
+      "part": "result",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "e280316f484da3b19718a3a1c0aae843ede24d2bccf2fa68849046ff3658e57e",
+      "question": {
+        "id": "tz-4770939-result",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "有10个三角形，每2个分一份，能分几份？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "5"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 4771019,
+      "part": "judgment",
+      "reviewed": true,
+      "reviewNote": "求倍数用除法，正确算式为8÷4=2。",
+      "sourceSHA256": "e1315fa8eef6a2f8f67bd19837ae06da8c5deee1ea7ae3460c167ac472f11ef5",
+      "question": {
+        "id": "tz-4771019-judgment",
+        "subjectId": 2,
+        "kind": "true_false",
+        "prompt": "判断：求“8是4的几倍”，正确算式是8×4。",
+        "answer": {
+          "choiceIds": [
+            "F"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "T",
+            "text": "正确"
+          },
+          {
+            "id": "F",
+            "text": "错误"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-1",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-1",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：150÷5＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "30"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-2",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-2",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：800÷2＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "400"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-3",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-3",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：900÷3＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "300"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-4",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-4",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：600÷3＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "200"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-5",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-5",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：210÷7＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "30"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-6",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-6",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：630÷7＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "90"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-7",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-7",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：2400÷6＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "400"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 283,
+      "part": "exact-8",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "27d3a3cf630de09ee441fc39083647f0df3b87fe4f378f77c341aa048a560f86",
+      "question": {
+        "id": "tz-283-exact-8",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：4000÷8＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "500"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-1",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-1",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：300÷6＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "50"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-2",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。原参考答案误写80，已纠正为800。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-2",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：7200÷9＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "800"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-3",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-3",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：0÷14＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "0"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-4",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-4",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：90÷9＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "10"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-5",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-5",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：180÷9＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "20"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-6",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-6",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：350÷5＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "70"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "exact-7",
+      "reviewed": true,
+      "reviewNote": "按原题拆出精确除法小题并独立计算；估算部分暂不导入。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-exact-7",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：250÷5＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "50"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 972,
+      "part": "multiplication",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "8a2fc754c5dd48799e31981c2e70349fcb2a240aab0fc5290c4966fc6416bd5e",
+      "question": {
+        "id": "tz-972-multiplication",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：320×3＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "960"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 426,
+      "part": "24-points",
+      "reviewed": true,
+      "reviewNote": "已穷举四则运算及括号，只有第二组可得24，例如8×8÷2−8。",
+      "sourceSHA256": "014aa36c37112fd44cab7b8d180c6adcc1b931e546f8c1f5118eaeb1196e67be",
+      "question": {
+        "id": "tz-426-24-points",
+        "subjectId": 2,
+        "kind": "single_choice",
+        "prompt": "每个数字必须且只能使用一次，可使用加减乘除和括号。下面哪一组能算出24？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "2、2、2、2"
+          },
+          {
+            "id": "B",
+            "text": "2、8、8、8"
+          },
+          {
+            "id": "C",
+            "text": "1、8、6、7"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 575,
+      "part": "judgment",
+      "reviewed": true,
+      "reviewNote": "8、10、12月是双数大月，9月是单数小月。",
+      "sourceSHA256": "140d966c68a0f49323f6a4d6ee863513152120fba2a838f92a8cc0e7e1240b64",
+      "question": {
+        "id": "tz-575-judgment",
+        "subjectId": 2,
+        "kind": "true_false",
+        "prompt": "判断：一年中，单数月都是大月，双数月都是小月。",
+        "answer": {
+          "choiceIds": [
+            "F"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "T",
+            "text": "正确"
+          },
+          {
+            "id": "F",
+            "text": "错误"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 954,
+      "part": "notebooks",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "44be6e614f4ce85cd00edcd55c480245cbf6c93b06c64db260a0dfd0cfd9336c",
+      "question": {
+        "id": "tz-954-notebooks",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "同一批纸，每本6页能装订6本；改为每本9页，能装订多少本？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "4"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 1140,
+      "part": "yuan",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "d2ebcb1c1ae4d933a216b84ae844bf673cf919e804262c15251be4bf29b8ff6d",
+      "question": {
+        "id": "tz-1140-yuan",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "5元8分，用元作单位写成小数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "5.08",
+              "5.080",
+              "5.0800"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 1140,
+      "part": "decimal-reading",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "d2ebcb1c1ae4d933a216b84ae844bf673cf919e804262c15251be4bf29b8ff6d",
+      "question": {
+        "id": "tz-1140-decimal-reading",
+        "subjectId": 2,
+        "kind": "single_choice",
+        "prompt": "小数5.08的正确读法是什么？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "五点零八"
+          },
+          {
+            "id": "B",
+            "text": "五点八"
+          },
+          {
+            "id": "C",
+            "text": "五十点八"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 1360,
+      "part": "apples",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "14bafd498b305a60201361178f3798620a1445a936aa9e3d9e407970f8eedd38",
+      "question": {
+        "id": "tz-1360-apples",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "一批苹果每筐装70千克，6筐正好装完。改用5筐，每筐应装多少千克？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "84"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 1585,
+      "part": "matches",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "9240df8936190fd9560a66a064a544e3d6d5ba4d5b61530e8a4dd93b1f69c758",
+      "question": {
+        "id": "tz-1585-matches",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "四个选手进行乒乓球比赛，每两个选手之间恰好打一场，一共要打多少场？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "6"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 245,
+      "part": "pair-first",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "c7ad5ce4b821faba0383a3467b7b4bb95e55d532c76e5f31f86956a1f78c5eee",
+      "question": {
+        "id": "tz-245-pair-first",
+        "subjectId": 2,
+        "kind": "single_choice",
+        "prompt": "简便计算20×98×5，应优先把哪两个因数相乘？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "20和5"
+          },
+          {
+            "id": "B",
+            "text": "98和5"
+          },
+          {
+            "id": "C",
+            "text": "20和98"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 245,
+      "part": "product",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "c7ad5ce4b821faba0383a3467b7b4bb95e55d532c76e5f31f86956a1f78c5eee",
+      "question": {
+        "id": "tz-245-product",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "计算：20×98×5＝？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "9800"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 920,
+      "part": "cost",
+      "reviewed": true,
+      "reviewNote": "独立穷举所有非负车数组合，8大2小恰好416座、8600元；原参考9大1小8800元不是最优。",
+      "sourceSHA256": "7d4462ad1feb12b71d314fcde8d1e1048318179b424940dba582edba7029fc86",
+      "question": {
+        "id": "tz-920-cost",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "8名教师和408名学生租车。大车45座，每辆900元；小车28座，每辆700元。座位数均不含司机。最低租金是多少元？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "8600"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 920,
+      "part": "large",
+      "reviewed": true,
+      "reviewNote": "独立穷举所有非负车数组合，8大2小恰好416座、8600元；原参考9大1小8800元不是最优。",
+      "sourceSHA256": "7d4462ad1feb12b71d314fcde8d1e1048318179b424940dba582edba7029fc86",
+      "question": {
+        "id": "tz-920-large",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "8名教师和408名学生租车。大车45座，每辆900元；小车28座，每辆700元。座位数均不含司机。按最低租金方案，要租几辆大车？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "8"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 920,
+      "part": "small",
+      "reviewed": true,
+      "reviewNote": "独立穷举所有非负车数组合，8大2小恰好416座、8600元；原参考9大1小8800元不是最优。",
+      "sourceSHA256": "7d4462ad1feb12b71d314fcde8d1e1048318179b424940dba582edba7029fc86",
+      "question": {
+        "id": "tz-920-small",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "8名教师和408名学生租车。大车45座，每辆900元；小车28座，每辆700元。座位数均不含司机。按最低租金方案，要租几辆小车？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "2"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 951,
+      "part": "larger",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "9dd9eea29d7d900fb3f2ebd6b72916742095947b3ae2c725e6277051807e034d",
+      "question": {
+        "id": "tz-951-larger",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "甲数除以乙数的商为7，甲数减乙数为480，甲数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "560"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 951,
+      "part": "smaller",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "9dd9eea29d7d900fb3f2ebd6b72916742095947b3ae2c725e6277051807e034d",
+      "question": {
+        "id": "tz-951-smaller",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "甲数除以乙数的商为7，甲数减乙数为480，乙数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "80"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 1442,
+      "part": "judgment",
+      "reviewed": true,
+      "reviewNote": "百位不能为0，只能组成305、350、503、530四个数。",
+      "sourceSHA256": "23aefdcf91e33685fe71ad53102f3cd0095c2c85df7fb4af274cfc7ce5515369",
+      "question": {
+        "id": "tz-1442-judgment",
+        "subjectId": 2,
+        "kind": "true_false",
+        "prompt": "判断：用0、3、5三个数字，每个数字只用一次，一共可以组成6个不同的三位数。",
+        "answer": {
+          "choiceIds": [
+            "F"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "T",
+            "text": "正确"
+          },
+          {
+            "id": "F",
+            "text": "错误"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 1644,
+      "part": "judgment",
+      "reviewed": true,
+      "reviewNote": "奇数与偶数各5张。",
+      "sourceSHA256": "bbd77a0b98742fd1d39846e1e2287b4de65916992aa84ae561426ad7df14a1de",
+      "question": {
+        "id": "tz-1644-judgment",
+        "subjectId": 2,
+        "kind": "true_false",
+        "prompt": "袋子里有编号1到10的10张相同大小卡片，随机摸出1张。判断：摸到奇数与偶数的可能性一样大。",
+        "answer": {
+          "choiceIds": [
+            "T"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 4,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "T",
+            "text": "正确"
+          },
+          {
+            "id": "F",
+            "text": "错误"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 104,
+      "part": "fuel",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "4bf9640836cce5177c37f7637735781365ce23b747e246119f354e277d4455a7",
+      "question": {
+        "id": "tz-104-fuel",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "油箱内长80厘米、宽30厘米、高20厘米。汽油每升7.5元，装满这个油箱需要多少元？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "360"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "gcd-1",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-gcd-1",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "7和6的最大公因数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "1"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "lcm-1",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-lcm-1",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "7和6的最小公倍数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "42"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "gcd-2",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-gcd-2",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "24和8的最大公因数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "8"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "lcm-2",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-lcm-2",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "24和8的最小公倍数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "24"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "gcd-3",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-gcd-3",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "6和15的最大公因数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "3"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "lcm-3",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-lcm-3",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "6和15的最小公倍数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "30"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "gcd-4",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-gcd-4",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "9和36的最大公因数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "9"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "lcm-4",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-lcm-4",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "9和36的最小公倍数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "36"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "gcd-5",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-gcd-5",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "11和7的最大公因数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "1"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "lcm-5",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-lcm-5",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "11和7的最小公倍数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "77"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "gcd-6",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-gcd-6",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "4和10的最大公因数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "2"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 357,
+      "part": "lcm-6",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "0b49757d9e76d4c55fb3187e80c7a1a1e914ee5b515938dbd18ba728d6571cbb",
+      "question": {
+        "id": "tz-357-lcm-6",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "4和10的最小公倍数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "20"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 601,
+      "part": "max",
+      "reviewed": true,
+      "reviewNote": "直角边为8时面积32，斜边为8时面积16。原题两个空却仅标单选A、参考误标C；已拆题并纠正。",
+      "sourceSHA256": "3c2b5b597b1363d215f621b2bb74a7629ca9844d9a04dd2fd7ef32071ebe8828",
+      "question": {
+        "id": "tz-601-max",
+        "subjectId": 2,
+        "kind": "single_choice",
+        "prompt": "一个等腰直角三角形有一条边长8厘米，它的面积最大是多少？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "16平方厘米"
+          },
+          {
+            "id": "B",
+            "text": "32平方厘米"
+          },
+          {
+            "id": "C",
+            "text": "64平方厘米"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 601,
+      "part": "min",
+      "reviewed": true,
+      "reviewNote": "直角边为8时面积32，斜边为8时面积16。原题两个空却仅标单选A、参考误标C；已拆题并纠正。",
+      "sourceSHA256": "3c2b5b597b1363d215f621b2bb74a7629ca9844d9a04dd2fd7ef32071ebe8828",
+      "question": {
+        "id": "tz-601-min",
+        "subjectId": 2,
+        "kind": "single_choice",
+        "prompt": "一个等腰直角三角形有一条边长8厘米，它的面积最小是多少？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "16平方厘米"
+          },
+          {
+            "id": "B",
+            "text": "32平方厘米"
+          },
+          {
+            "id": "C",
+            "text": "64平方厘米"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 146,
+      "part": "first",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "c4cdbd7576c79618dd0f5bb0aa43fdbb95d71c2724c1843a0f36503983a253dd",
+      "question": {
+        "id": "tz-146-first",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "甲乙两数的平均数是94，乙比甲多8。甲数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "90"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 146,
+      "part": "second",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "c4cdbd7576c79618dd0f5bb0aa43fdbb95d71c2724c1843a0f36503983a253dd",
+      "question": {
+        "id": "tz-146-second",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "甲乙两数的平均数是94，乙比甲多8。乙数是多少？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "98"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 211,
+      "part": "map",
+      "reviewed": true,
+      "reviewNote": "按来源数据独立计算，输入题明确只填数值。",
+      "sourceSHA256": "292054d292eb960b3732213a0156b34801eb33bd4a847871c1e040519a0842e4",
+      "question": {
+        "id": "tz-211-map",
+        "subjectId": 2,
+        "kind": "short_text",
+        "prompt": "比例尺1∶4000000的地图上，两地相距2厘米；在比例尺1∶5000000的地图上相距多少厘米？\n请只填数字，不写单位或计算过程。",
+        "answer": {
+          "blanks": [
+            [
+              "1.6",
+              "1.60",
+              "1.600"
+            ]
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 2,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7028337,
+      "part": "punctuation-1",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "b09ed8ded0fc69344b8541e330b45ff32768ebb6e4333d8546bb54e4b109dc7f",
+      "question": {
+        "id": "tz-7028337-punctuation-1",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "句子“这难道是自己的影子”末尾应使用哪个标点？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "。"
+          },
+          {
+            "id": "B",
+            "text": "！"
+          },
+          {
+            "id": "C",
+            "text": "？"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7028337,
+      "part": "punctuation-2",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "b09ed8ded0fc69344b8541e330b45ff32768ebb6e4333d8546bb54e4b109dc7f",
+      "question": {
+        "id": "tz-7028337-punctuation-2",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "句子“太阳暖烘烘的”末尾应使用哪个标点？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "。"
+          },
+          {
+            "id": "B",
+            "text": "！"
+          },
+          {
+            "id": "C",
+            "text": "？"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7028337,
+      "part": "punctuation-3",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "b09ed8ded0fc69344b8541e330b45ff32768ebb6e4333d8546bb54e4b109dc7f",
+      "question": {
+        "id": "tz-7028337-punctuation-3",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "句子“他终于找到妈妈啦”末尾应使用哪个标点？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "。"
+          },
+          {
+            "id": "B",
+            "text": "！"
+          },
+          {
+            "id": "C",
+            "text": "？"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7029002,
+      "part": "idiom-1",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "7811d6cd0437cff53db951685cfd06c48599ec019ae6dec7f8c484827e6fe38a",
+      "question": {
+        "id": "tz-7029002-idiom-1",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语符合这个意思：没有事先商量，而彼此的见解或行动一致。",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "自言自语"
+          },
+          {
+            "id": "B",
+            "text": "坐井观天"
+          },
+          {
+            "id": "C",
+            "text": "不约而同"
+          },
+          {
+            "id": "D",
+            "text": "川流不息"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7029002,
+      "part": "idiom-2",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "7811d6cd0437cff53db951685cfd06c48599ec019ae6dec7f8c484827e6fe38a",
+      "question": {
+        "id": "tz-7029002-idiom-2",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语符合这个意思：像水流一样连续不断，常形容人或车来往不绝。",
+        "answer": {
+          "choiceIds": [
+            "D"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "自言自语"
+          },
+          {
+            "id": "B",
+            "text": "坐井观天"
+          },
+          {
+            "id": "C",
+            "text": "不约而同"
+          },
+          {
+            "id": "D",
+            "text": "川流不息"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7029002,
+      "part": "idiom-3",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "7811d6cd0437cff53db951685cfd06c48599ec019ae6dec7f8c484827e6fe38a",
+      "question": {
+        "id": "tz-7029002-idiom-3",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语符合这个意思：比喻眼光狭小，看到的有限。",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "自言自语"
+          },
+          {
+            "id": "B",
+            "text": "坐井观天"
+          },
+          {
+            "id": "C",
+            "text": "不约而同"
+          },
+          {
+            "id": "D",
+            "text": "川流不息"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7029002,
+      "part": "idiom-4",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "7811d6cd0437cff53db951685cfd06c48599ec019ae6dec7f8c484827e6fe38a",
+      "question": {
+        "id": "tz-7029002-idiom-4",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语符合这个意思：自己跟自己说话。",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 2,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "自言自语"
+          },
+          {
+            "id": "B",
+            "text": "坐井观天"
+          },
+          {
+            "id": "C",
+            "text": "不约而同"
+          },
+          {
+            "id": "D",
+            "text": "川流不息"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7048798,
+      "part": "idiom-1",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "299ccd2df11a92675d917a55cfe34ffa39bcf1d00c29180d5f75f1b87b111107",
+      "question": {
+        "id": "tz-7048798-idiom-1",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "用成语形容“日子难熬，一天像一年那么长”，应选哪一个？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "无米之炊"
+          },
+          {
+            "id": "B",
+            "text": "一览无余"
+          },
+          {
+            "id": "C",
+            "text": "度日如年"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7048798,
+      "part": "idiom-2",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "299ccd2df11a92675d917a55cfe34ffa39bcf1d00c29180d5f75f1b87b111107",
+      "question": {
+        "id": "tz-7048798-idiom-2",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "比喻缺少必要条件，即使有能力也难以办成事，应选哪一个？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "无米之炊"
+          },
+          {
+            "id": "B",
+            "text": "一览无余"
+          },
+          {
+            "id": "C",
+            "text": "度日如年"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7048798,
+      "part": "idiom-3",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "299ccd2df11a92675d917a55cfe34ffa39bcf1d00c29180d5f75f1b87b111107",
+      "question": {
+        "id": "tz-7048798-idiom-3",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "形容一眼看去全部看得清楚，没有遗漏，应选哪一个？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "无米之炊"
+          },
+          {
+            "id": "B",
+            "text": "一览无余"
+          },
+          {
+            "id": "C",
+            "text": "度日如年"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7049038,
+      "part": "idiom-1",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "49f8efa8dcfe0561fffd9c18e7fb119d5b7dff037a890cc07983d1779b7e4a41",
+      "question": {
+        "id": "tz-7049038-idiom-1",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语的意思是：眼睛一动不动地盯着，形容注意力集中。",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "目不转睛"
+          },
+          {
+            "id": "B",
+            "text": "情不自禁"
+          },
+          {
+            "id": "C",
+            "text": "恋恋不舍"
+          },
+          {
+            "id": "D",
+            "text": "应有尽有"
+          },
+          {
+            "id": "E",
+            "text": "迫不及待"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7049038,
+      "part": "idiom-2",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "49f8efa8dcfe0561fffd9c18e7fb119d5b7dff037a890cc07983d1779b7e4a41",
+      "question": {
+        "id": "tz-7049038-idiom-2",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语的意思是：抑制不住自己的感情。",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "目不转睛"
+          },
+          {
+            "id": "B",
+            "text": "情不自禁"
+          },
+          {
+            "id": "C",
+            "text": "恋恋不舍"
+          },
+          {
+            "id": "D",
+            "text": "应有尽有"
+          },
+          {
+            "id": "E",
+            "text": "迫不及待"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7049038,
+      "part": "idiom-3",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "49f8efa8dcfe0561fffd9c18e7fb119d5b7dff037a890cc07983d1779b7e4a41",
+      "question": {
+        "id": "tz-7049038-idiom-3",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语的意思是：形容舍不得离开。",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "目不转睛"
+          },
+          {
+            "id": "B",
+            "text": "情不自禁"
+          },
+          {
+            "id": "C",
+            "text": "恋恋不舍"
+          },
+          {
+            "id": "D",
+            "text": "应有尽有"
+          },
+          {
+            "id": "E",
+            "text": "迫不及待"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7049038,
+      "part": "idiom-4",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "49f8efa8dcfe0561fffd9c18e7fb119d5b7dff037a890cc07983d1779b7e4a41",
+      "question": {
+        "id": "tz-7049038-idiom-4",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语的意思是：应该有的全有了，表示一切齐备。",
+        "answer": {
+          "choiceIds": [
+            "D"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "目不转睛"
+          },
+          {
+            "id": "B",
+            "text": "情不自禁"
+          },
+          {
+            "id": "C",
+            "text": "恋恋不舍"
+          },
+          {
+            "id": "D",
+            "text": "应有尽有"
+          },
+          {
+            "id": "E",
+            "text": "迫不及待"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7049038,
+      "part": "idiom-5",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "49f8efa8dcfe0561fffd9c18e7fb119d5b7dff037a890cc07983d1779b7e4a41",
+      "question": {
+        "id": "tz-7049038-idiom-5",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "下面哪个词语的意思是：急迫得不能再等待。",
+        "answer": {
+          "choiceIds": [
+            "E"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 3,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "目不转睛"
+          },
+          {
+            "id": "B",
+            "text": "情不自禁"
+          },
+          {
+            "id": "C",
+            "text": "恋恋不舍"
+          },
+          {
+            "id": "D",
+            "text": "应有尽有"
+          },
+          {
+            "id": "E",
+            "text": "迫不及待"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7050371,
+      "part": "benefit",
+      "reviewed": true,
+      "reviewNote": "原合题只返回一个B，不能作为三小题统一答案；已按每个词语中的字义分别复核。",
+      "sourceSHA256": "379b5a06a7c36cf5abedf2e69abac3cc201a9070b9685fe9861a1e4d7fce6729",
+      "question": {
+        "id": "tz-7050371-benefit",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "“受益无穷”中的“益”是什么意思？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "好处"
+          },
+          {
+            "id": "B",
+            "text": "增加"
+          },
+          {
+            "id": "C",
+            "text": "更加"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7050371,
+      "part": "restrain",
+      "reviewed": true,
+      "reviewNote": "原合题只返回一个B，不能作为三小题统一答案；已按每个词语中的字义分别复核。",
+      "sourceSHA256": "379b5a06a7c36cf5abedf2e69abac3cc201a9070b9685fe9861a1e4d7fce6729",
+      "question": {
+        "id": "tz-7050371-restrain",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "“情不自禁”中的“禁”是什么意思？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "禁受，受得住"
+          },
+          {
+            "id": "B",
+            "text": "忍住"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7050371,
+      "part": "skill",
+      "reviewed": true,
+      "reviewNote": "原合题只返回一个B，不能作为三小题统一答案；已按每个词语中的字义分别复核。",
+      "sourceSHA256": "379b5a06a7c36cf5abedf2e69abac3cc201a9070b9685fe9861a1e4d7fce6729",
+      "question": {
+        "id": "tz-7050371-skill",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "“绝招”中的“绝”是什么意思？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "断"
+          },
+          {
+            "id": "B",
+            "text": "尽，穷尽"
+          },
+          {
+            "id": "C",
+            "text": "精湛的，少有的"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7050328,
+      "part": "hate",
+      "reviewed": true,
+      "reviewNote": "按原题列出的三种释义逐句拆分，未沿用缺失的合题答案。",
+      "sourceSHA256": "11e721ab3a6ae7e6aefb424da453ba9529ec390af6f680c5ff8317b19e27fc74",
+      "question": {
+        "id": "tz-7050328-hate",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "“疾恶如仇”中的“疾”是什么意思？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "疾病"
+          },
+          {
+            "id": "B",
+            "text": "痛恨"
+          },
+          {
+            "id": "C",
+            "text": "急速、猛烈"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7050328,
+      "part": "illness",
+      "reviewed": true,
+      "reviewNote": "按原题列出的三种释义逐句拆分，未沿用缺失的合题答案。",
+      "sourceSHA256": "11e721ab3a6ae7e6aefb424da453ba9529ec390af6f680c5ff8317b19e27fc74",
+      "question": {
+        "id": "tz-7050328-illness",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "“积劳成疾”中的“疾”是什么意思？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "疾病"
+          },
+          {
+            "id": "B",
+            "text": "痛恨"
+          },
+          {
+            "id": "C",
+            "text": "急速、猛烈"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7050328,
+      "part": "fast",
+      "reviewed": true,
+      "reviewNote": "按原题列出的三种释义逐句拆分，未沿用缺失的合题答案。",
+      "sourceSHA256": "11e721ab3a6ae7e6aefb424da453ba9529ec390af6f680c5ff8317b19e27fc74",
+      "question": {
+        "id": "tz-7050328-fast",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "“疾飞”中的“疾”是什么意思？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "疾病"
+          },
+          {
+            "id": "B",
+            "text": "痛恨"
+          },
+          {
+            "id": "C",
+            "text": "急速、猛烈"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7078209,
+      "part": "idiom-fill-1",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "bbfddbb8c3121a16ecc7b98ae9ea33aa96c61bbbd9f02aa680fb7a44141e5c03",
+      "question": {
+        "id": "tz-7078209-idiom-fill-1",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "补全词语“繁花似（ ）”，应填哪个字？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "锦"
+          },
+          {
+            "id": "B",
+            "text": "睹"
+          },
+          {
+            "id": "C",
+            "text": "妙"
+          },
+          {
+            "id": "D",
+            "text": "璧"
+          },
+          {
+            "id": "E",
+            "text": "谊"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7078209,
+      "part": "idiom-fill-2",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "bbfddbb8c3121a16ecc7b98ae9ea33aa96c61bbbd9f02aa680fb7a44141e5c03",
+      "question": {
+        "id": "tz-7078209-idiom-fill-2",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "补全词语“熟视无（ ）”，应填哪个字？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "锦"
+          },
+          {
+            "id": "B",
+            "text": "睹"
+          },
+          {
+            "id": "C",
+            "text": "妙"
+          },
+          {
+            "id": "D",
+            "text": "璧"
+          },
+          {
+            "id": "E",
+            "text": "谊"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7078209,
+      "part": "idiom-fill-3",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "bbfddbb8c3121a16ecc7b98ae9ea33aa96c61bbbd9f02aa680fb7a44141e5c03",
+      "question": {
+        "id": "tz-7078209-idiom-fill-3",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "补全词语“（ ）不可言”，应填哪个字？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "锦"
+          },
+          {
+            "id": "B",
+            "text": "睹"
+          },
+          {
+            "id": "C",
+            "text": "妙"
+          },
+          {
+            "id": "D",
+            "text": "璧"
+          },
+          {
+            "id": "E",
+            "text": "谊"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7078209,
+      "part": "idiom-fill-4",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "bbfddbb8c3121a16ecc7b98ae9ea33aa96c61bbbd9f02aa680fb7a44141e5c03",
+      "question": {
+        "id": "tz-7078209-idiom-fill-4",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "补全词语“神机（ ）算”，应填哪个字？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "锦"
+          },
+          {
+            "id": "B",
+            "text": "睹"
+          },
+          {
+            "id": "C",
+            "text": "妙"
+          },
+          {
+            "id": "D",
+            "text": "璧"
+          },
+          {
+            "id": "E",
+            "text": "谊"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7078209,
+      "part": "idiom-fill-5",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "bbfddbb8c3121a16ecc7b98ae9ea33aa96c61bbbd9f02aa680fb7a44141e5c03",
+      "question": {
+        "id": "tz-7078209-idiom-fill-5",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "补全词语“完（ ）归赵”，应填哪个字？",
+        "answer": {
+          "choiceIds": [
+            "D"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "锦"
+          },
+          {
+            "id": "B",
+            "text": "睹"
+          },
+          {
+            "id": "C",
+            "text": "妙"
+          },
+          {
+            "id": "D",
+            "text": "璧"
+          },
+          {
+            "id": "E",
+            "text": "谊"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7078209,
+      "part": "idiom-fill-6",
+      "reviewed": true,
+      "reviewNote": "选项和答案已逐项复核，合题拆成独立小题。",
+      "sourceSHA256": "bbfddbb8c3121a16ecc7b98ae9ea33aa96c61bbbd9f02aa680fb7a44141e5c03",
+      "question": {
+        "id": "tz-7078209-idiom-fill-6",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "补全词语“深情厚（ ）”，应填哪个字？",
+        "answer": {
+          "choiceIds": [
+            "E"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 5,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "锦"
+          },
+          {
+            "id": "B",
+            "text": "睹"
+          },
+          {
+            "id": "C",
+            "text": "妙"
+          },
+          {
+            "id": "D",
+            "text": "璧"
+          },
+          {
+            "id": "E",
+            "text": "谊"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-1",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-1",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“ōu zhōu”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "A"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-2",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-2",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“ruì shì”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "B"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-3",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-3",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“shū shì”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "C"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-4",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-4",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“qǐ chéng”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "D"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-5",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-5",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“tè shū”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "E"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-6",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-6",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“cháng tú”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "F"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-7",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-7",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“zhòu jiàng”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "G"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-8",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-8",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“pí láo”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "H"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    },
+    {
+      "sourceProviderId": 7065789,
+      "part": "pinyin-9",
+      "reviewed": true,
+      "reviewNote": "将无上下文的开放式看拼音写词改为来源给定词库中的选择，避免同音词被误判。",
+      "sourceSHA256": "921c95782d09f5dbcd843ea40497a85380794555c6f36eb6fa665b5e24a744aa",
+      "question": {
+        "id": "tz-7065789-pinyin-9",
+        "subjectId": 1,
+        "kind": "single_choice",
+        "prompt": "在以下词语中，拼音“zhèng fǔ”对应哪一个？",
+        "answer": {
+          "choiceIds": [
+            "I"
+          ],
+          "normalizeWidth": true,
+          "ignoreCase": false
+        },
+        "associations": [
+          {
+            "grade": 6,
+            "subjectId": 1,
+            "semester": "",
+            "revision": 1,
+            "textbookName": "题源2026-11-08整理（原教材与册次待归类）",
+            "lessonName": "文本小题整理"
+          }
+        ],
+        "options": [
+          {
+            "id": "A",
+            "text": "欧洲"
+          },
+          {
+            "id": "B",
+            "text": "瑞士"
+          },
+          {
+            "id": "C",
+            "text": "舒适"
+          },
+          {
+            "id": "D",
+            "text": "启程"
+          },
+          {
+            "id": "E",
+            "text": "特殊"
+          },
+          {
+            "id": "F",
+            "text": "长途"
+          },
+          {
+            "id": "G",
+            "text": "骤降"
+          },
+          {
+            "id": "H",
+            "text": "疲劳"
+          },
+          {
+            "id": "I",
+            "text": "政府"
+          }
+        ]
+      }
+    }
+  ]
+}

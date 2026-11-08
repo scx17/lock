@@ -1,0 +1,53 @@
+{
+  "request": {
+    "subject_id": 2,
+    "grade_id": 121,
+    "offset": 60,
+    "limit": 1,
+    "random_order": "false",
+    "auto_gradable": "true",
+    "has_images": "false",
+    "year": 2025
+  },
+  "received_at": "2026-11-07T06:01:45+00:00",
+  "response": {
+    "items": [
+      {
+        "id": 34290765,
+        "title": "一只青蛙$4$条腿,两只青蛙$8$条腿,$4$只青蛙（  ）条腿.",
+        "title_html": "一只青蛙$4$条腿,两只青蛙$8$条腿,$4$只青蛙（  ）条腿.",
+        "options": {
+          "A": "$12$",
+          "B": "$16$",
+          "C": "$32$"
+        },
+        "options_html": {
+          "A": "$12$",
+          "B": "$16$",
+          "C": "$32$"
+        },
+        "answer": "B",
+        "answer_html": "<p>【答案】</p>$4\\times 4=16(条)$<br>答：$4$只青蛙$16$条腿.<br>故选：$B$.",
+        "analysis": "",
+        "analysis_html": "",
+        "question_type": "单选题",
+        "difficulty": 2.0,
+        "subject_id": 2,
+        "grade_id": 120,
+        "knowledges": "用字母表示数",
+        "area": "湖北省",
+        "year": 2025,
+        "paper_type": "35",
+        "source": "2024-2025学年湖北省襄阳市樊城区二年级（上）期中数学试卷",
+        "is_auto_gradable": true,
+        "content_hash": "1e8895280e8be3a77dfc7ff19844139d",
+        "has_images": false,
+        "image_urls": [],
+        "subquestions": []
+      }
+    ],
+    "count": 1,
+    "quota_used_today": 145,
+    "quota_remaining_today": 55
+  }
+}

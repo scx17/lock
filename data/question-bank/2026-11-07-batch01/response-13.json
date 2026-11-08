@@ -1,0 +1,53 @@
+{
+  "request": {
+    "subject_id": 2,
+    "grade_id": 121,
+    "offset": 0,
+    "limit": 1,
+    "random_order": "false",
+    "auto_gradable": "true",
+    "has_images": "false",
+    "year": 2025
+  },
+  "received_at": "2026-11-07T06:01:37+00:00",
+  "response": {
+    "items": [
+      {
+        "id": 33360890,
+        "title": "乐乐用长$5$厘米的橡皮去测量数学课本的宽,量了$3$次,还有$2$厘米.数学课本宽（  ）厘米.",
+        "title_html": "乐乐用长$5$厘米的橡皮去测量数学课本的宽,量了$3$次,还有$2$厘米.数学课本宽（  ）厘米.",
+        "options": {
+          "A": "$15$",
+          "B": "$16$",
+          "C": "$17$"
+        },
+        "options_html": {
+          "A": "$15$",
+          "B": "$16$",
+          "C": "$17$"
+        },
+        "answer": "C",
+        "answer_html": "<p>【答案】</p>$5\\times 3+2$<br>$=15+2$<br>$=17(厘米)$<br>即数学课本宽$17$厘米。<br>故选：$C$。",
+        "analysis": "",
+        "analysis_html": "",
+        "question_type": "单选题",
+        "difficulty": 2.0,
+        "subject_id": 2,
+        "grade_id": 120,
+        "knowledges": "长方体和正方体的表面积",
+        "area": "浙江省",
+        "year": 2025,
+        "paper_type": "36",
+        "source": "2024-2025学年浙江省温州市瑞安市多校二年级（上）第一次月考数学试卷",
+        "is_auto_gradable": true,
+        "content_hash": "011f0e4189134916b459c6128eec0f33",
+        "has_images": false,
+        "image_urls": [],
+        "subquestions": []
+      }
+    ],
+    "count": 1,
+    "quota_used_today": 144,
+    "quota_remaining_today": 56
+  }
+}

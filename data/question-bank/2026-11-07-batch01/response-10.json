@@ -1,0 +1,44 @@
+{
+  "request": {
+    "subject_id": 2,
+    "grade_id": 121,
+    "offset": 0,
+    "limit": 1,
+    "random_order": "false",
+    "auto_gradable": "true",
+    "has_images": "false"
+  },
+  "received_at": "2026-11-07T06:00:57+00:00",
+  "response": {
+    "items": [
+      {
+        "id": 4771019,
+        "title": "8是4的几倍？正确的算式是8×4。<br/><div align=right>[&nbsp;&nbsp;&nbsp;&nbsp; ]</div>",
+        "title_html": "8是4的几倍？正确的算式是8×4。<br><div align=\"right\">[     ]</div>",
+        "options": {},
+        "options_html": {},
+        "answer": "×",
+        "answer_html": "错误",
+        "analysis": "",
+        "analysis_html": "",
+        "question_type": "判断题",
+        "difficulty": 3.0,
+        "subject_id": 2,
+        "grade_id": 120,
+        "knowledges": "用2—9的乘法口诀求商",
+        "area": "",
+        "year": 2011,
+        "paper_type": "37",
+        "source": "专项题",
+        "is_auto_gradable": true,
+        "content_hash": "bbbe7e13890d036995d7956effce3c38",
+        "has_images": false,
+        "image_urls": [],
+        "subquestions": []
+      }
+    ],
+    "count": 1,
+    "quota_used_today": 141,
+    "quota_remaining_today": 59
+  }
+}

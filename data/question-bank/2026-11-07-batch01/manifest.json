@@ -190,9 +190,199 @@
       "response_file": "response-07.json",
       "quota_used_today": 140,
       "quota_remaining_today": 60
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 10,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2026,
+        "edition_id": 143
+      },
+      "started_at": "2026-11-07T05:59:40+00:00",
+      "finished_at": "2026-11-07T05:59:40+00:00",
+      "returned": 0,
+      "new_records": 0,
+      "response_file": "response-08.json",
+      "quota_used_today": 140,
+      "quota_remaining_today": 60
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 10,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2026
+      },
+      "started_at": "2026-11-07T05:59:44+00:00",
+      "finished_at": "2026-11-07T05:59:44+00:00",
+      "returned": 0,
+      "new_records": 0,
+      "response_file": "response-09.json",
+      "quota_used_today": 140,
+      "quota_remaining_today": 60
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 1,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false"
+      },
+      "finished_at": "2026-11-07T06:00:57+00:00",
+      "returned": 1,
+      "new_records": 0,
+      "response_file": "response-10.json",
+      "quota_used_today": 141,
+      "quota_remaining_today": 59
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 100,
+        "limit": 1,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false"
+      },
+      "finished_at": "2026-11-07T06:01:07+00:00",
+      "returned": 1,
+      "new_records": 0,
+      "response_file": "response-11.json",
+      "quota_used_today": 142,
+      "quota_remaining_today": 58
+    },
+    {
+      "subject_id": 1,
+      "parameters": {
+        "subject_id": 1,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 1,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false"
+      },
+      "finished_at": "2026-11-07T06:01:33+00:00",
+      "returned": 1,
+      "new_records": 0,
+      "response_file": "response-12.json",
+      "quota_used_today": 143,
+      "quota_remaining_today": 57
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 0,
+        "limit": 1,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2025
+      },
+      "finished_at": "2026-11-07T06:01:37+00:00",
+      "returned": 1,
+      "new_records": 0,
+      "response_file": "response-13.json",
+      "quota_used_today": 144,
+      "quota_remaining_today": 56
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "offset": 60,
+        "limit": 1,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2025
+      },
+      "finished_at": "2026-11-07T06:01:45+00:00",
+      "returned": 1,
+      "new_records": 0,
+      "response_file": "response-14.json",
+      "quota_used_today": 145,
+      "quota_remaining_today": 55
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2025,
+        "offset": 61,
+        "limit": 20
+      },
+      "finished_at": "2026-11-07T06:03:52+00:00",
+      "returned": 20,
+      "new_records": 20,
+      "response_file": "response-15.json",
+      "quota_used_today": 165,
+      "quota_remaining_today": 35
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2025,
+        "offset": 81,
+        "limit": 20
+      },
+      "finished_at": "2026-11-07T06:03:56+00:00",
+      "returned": 20,
+      "new_records": 20,
+      "response_file": "response-16.json",
+      "quota_used_today": 185,
+      "quota_remaining_today": 15
+    },
+    {
+      "subject_id": 2,
+      "parameters": {
+        "subject_id": 2,
+        "grade_id": 121,
+        "random_order": "false",
+        "auto_gradable": "true",
+        "has_images": "false",
+        "year": 2025,
+        "offset": 101,
+        "limit": 15
+      },
+      "finished_at": "2026-11-07T06:04:00+00:00",
+      "returned": 15,
+      "new_records": 15,
+      "response_file": "response-17.json",
+      "quota_used_today": 200,
+      "quota_remaining_today": 0
     }
   ],
-  "status": "needs_review",
+  "status": "partial",
   "subject_progress": {
     "1": {
       "variant": 3,
@@ -203,14 +393,15 @@
       "offset": 40
     }
   },
-  "saved_count": 140,
-  "updated_at": "2026-11-07T01:39:26+00:00",
+  "saved_count": 198,
+  "updated_at": "2026-11-07T06:04:00+00:00",
   "quota_after": {
     "plan": "free",
     "date": "2026-11-07",
     "daily_limit": 200,
-    "used": 140,
-    "remaining": 60
+    "used": 200,
+    "remaining": 0,
+    "member_remaining": null
   },
   "incidents": [
     {
@@ -255,29 +446,85 @@
         "used": 140,
         "remaining": 60
       }
+    },
+    {
+      "failed_request": {
+        "subject_id": 2,
+        "parameters": {
+          "subject_id": 2,
+          "grade_id": 121,
+          "offset": 40,
+          "limit": 40,
+          "random_order": "false",
+          "edition_id": 143,
+          "auto_gradable": "true",
+          "has_images": "false"
+        },
+        "started_at": "2026-11-07T01:39:04+00:00",
+        "quota_before": {
+          "plan": "free",
+          "date": "2026-11-07",
+          "daily_limit": 200,
+          "used": 140,
+          "remaining": 60
+        }
+      },
+      "http_status": 500,
+      "reconciled_quota": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 140,
+        "remaining": 60,
+        "member_remaining": null
+      }
+    },
+    {
+      "failed_request": {
+        "subject_id": 2,
+        "parameters": {
+          "subject_id": 2,
+          "grade_id": 121,
+          "offset": 100,
+          "limit": 20,
+          "random_order": "false",
+          "edition_id": 143,
+          "auto_gradable": "true",
+          "has_images": "false"
+        },
+        "started_at": "2026-11-07T05:55:38+00:00",
+        "quota_before": {
+          "plan": "free",
+          "date": "2026-11-07",
+          "daily_limit": 200,
+          "used": 140,
+          "remaining": 60,
+          "member_remaining": null
+        }
+      },
+      "http_status": 500,
+      "reconciled_quota": {
+        "plan": "free",
+        "date": "2026-11-07",
+        "daily_limit": 200,
+        "used": 140,
+        "remaining": 60,
+        "member_remaining": null
+      },
+      "note": "edition offset past the saved 100 returns HTTP 500 and does not bill"
     }
   ],
-  "pending_request": {
-    "subject_id": 2,
-    "parameters": {
-      "subject_id": 2,
-      "grade_id": 121,
-      "offset": 40,
-      "limit": 40,
-      "random_order": "false",
-      "edition_id": 143,
-      "auto_gradable": "true",
-      "has_images": "false"
-    },
-    "started_at": "2026-11-07T01:39:04+00:00",
-    "quota_before": {
-      "plan": "free",
-      "date": "2026-11-07",
-      "daily_limit": 200,
-      "used": 140,
-      "remaining": 60
-    }
-  },
-  "error_type": "HTTPError",
-  "http_status": 500
+  "question_type_counts": {
+    "填空题": 25,
+    "阅读理解": 29,
+    "默写题": 8,
+    "连线题": 16,
+    "写句子": 16,
+    "口语交际，情景问答题": 1,
+    "改错题": 1,
+    "问答题": 4,
+    "判断题": 39,
+    "选择题": 3,
+    "单选题": 56
+  }
 }

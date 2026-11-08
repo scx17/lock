@@ -1,0 +1,54 @@
+{
+  "request": {
+    "subject_id": 1,
+    "grade_id": 121,
+    "offset": 0,
+    "limit": 1,
+    "random_order": "false",
+    "auto_gradable": "true",
+    "has_images": "false"
+  },
+  "received_at": "2026-11-07T06:01:33+00:00",
+  "response": {
+    "items": [
+      {
+        "id": 23684610,
+        "title": "<p>选择下列说法不正确的一项（ ）。<br />",
+        "title_html": "<p>选择下列说法不正确的一项（ ）。<br>",
+        "options": {
+          "A": "《妈妈的爱》这篇课文是一首诗。<br />",
+          "B": "喜鹊、蜻蜓、青蛙都是对人类有益的动物。<br />",
+          "C": "日月潭是我国台湾省最大的一个湖。<br />",
+          "D": "北京有天安门、故宫、中山陵等建筑物。"
+        },
+        "options_html": {
+          "A": "《妈妈的爱》这篇课文是一首诗。<br>",
+          "B": "喜鹊、蜻蜓、青蛙都是对人类有益的动物。<br>",
+          "C": "日月潭是我国台湾省最大的一个湖。<br>",
+          "D": "北京有天安门、故宫、中山陵等建筑物。"
+        },
+        "answer": "D",
+        "answer_html": "<p>D<br>",
+        "analysis": "",
+        "analysis_html": "",
+        "question_type": "选择题",
+        "difficulty": 5.0,
+        "subject_id": 1,
+        "grade_id": 120,
+        "knowledges": "小学语文知识点》知识积累》积累运用》文化常识###",
+        "area": "全国",
+        "year": 2017,
+        "paper_type": "38",
+        "source": "北师大版小学语文二年级下册2.1妈妈的爱同步练习",
+        "is_auto_gradable": true,
+        "content_hash": "10d445e4a8a10ec7a30d35afd749dd2a",
+        "has_images": false,
+        "image_urls": [],
+        "subquestions": []
+      }
+    ],
+    "count": 1,
+    "quota_used_today": 143,
+    "quota_remaining_today": 57
+  }
+}

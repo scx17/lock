@@ -1,0 +1,44 @@
+{
+  "request": {
+    "subject_id": 2,
+    "grade_id": 121,
+    "offset": 100,
+    "limit": 1,
+    "random_order": "false",
+    "auto_gradable": "true",
+    "has_images": "false"
+  },
+  "received_at": "2026-11-07T06:01:07+00:00",
+  "response": {
+    "items": [
+      {
+        "id": 5037336,
+        "title": "在数位顺序表中，从右边数起，第五位是万位。<br/><div align=right>[&nbsp;&nbsp;&nbsp;&nbsp; ]</div>",
+        "title_html": "在数位顺序表中，从右边数起，第五位是万位。<br><div align=\"right\">[     ]</div>",
+        "options": {},
+        "options_html": {},
+        "answer": "√",
+        "answer_html": "正确",
+        "analysis": "",
+        "analysis_html": "",
+        "question_type": "判断题",
+        "difficulty": 2.0,
+        "subject_id": 2,
+        "grade_id": 120,
+        "knowledges": "数位顺序表",
+        "area": "",
+        "year": 2010,
+        "paper_type": "37",
+        "source": "专项题       ",
+        "is_auto_gradable": true,
+        "content_hash": "13c6edecb558ce2ec040a52b2dde7c29",
+        "has_images": false,
+        "image_urls": [],
+        "subquestions": []
+      }
+    ],
+    "count": 1,
+    "quota_used_today": 142,
+    "quota_remaining_today": 58
+  }
+}
