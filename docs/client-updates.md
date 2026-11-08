@@ -1,5 +1,7 @@
 # 客户端版本更新
 
+本文的 ZIP、签名清单和服务替换流程适用于 Windows。Android 已支持独立的 APK 发布及 App 内下载、校验与系统确认安装，操作和实际验证见 [Android 在线更新](android-updates.md)。两端共用“客户端版本”管理页面，各自保留独立的发布记录和下载接口。
+
 ## 发布与使用
 
 1. 构建新版本：`powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.0`，得到 `output/client/quizlock-windows-x64-0.7.0.zip`。

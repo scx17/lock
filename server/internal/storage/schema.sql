@@ -333,3 +333,11 @@ CREATE TABLE IF NOT EXISTS client_releases (
     UNIQUE(version,platform)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS client_releases_active ON client_releases(platform) WHERE active=1;
+
+CREATE TABLE IF NOT EXISTS android_releases (
+    id TEXT PRIMARY KEY,
+    version_code INTEGER NOT NULL UNIQUE,
+    release_json TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 0 CHECK(active IN (0,1))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS android_releases_active ON android_releases(active) WHERE active=1;

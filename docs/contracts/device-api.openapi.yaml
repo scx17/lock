@@ -10,6 +10,57 @@ info:
 servers:
   - url: http://127.0.0.1:8765
 paths:
+  /api/admin/android-updates:
+    post:
+      security: [{adminCookie: [], csrfToken: []}]
+      description: 上传本项目的完整单 APK，最多128MiB；读取包名、versionName、versionCode、最低SDK并校验v2或更新签名；版本编号不得重复，无需Windows更新签发私钥
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [package]
+              properties:
+                notes: {type: string, description: 最多8000个UTF-8字节}
+                package: {type: string, format: binary}
+      responses:
+        '200':
+          description: 已发布的APK元数据；APK自身签名为Android更新的身份依据
+          content: {application/json: {schema: {$ref: '#/components/schemas/AndroidRelease'}}}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {description: 需要家长登录}
+        '403': {description: CSRF校验未通过}
+  /api/device/android-update:
+    get:
+      security: [{deviceBearer: []}]
+      description: 已登记设备每分钟检查，按versionCode判断是否更新；不要求产品授权
+      responses:
+        '200':
+          description: release为null表示没有当前发布
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [release]
+                properties:
+                  release:
+                    oneOf:
+                      - {$ref: '#/components/schemas/AndroidRelease'}
+                      - {type: 'null'}
+        '401': {description: 需要独立设备凭据}
+  /api/device/android-update/{id}/package:
+    get:
+      security: [{deviceBearer: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, pattern: '^[a-f0-9]{32}$'}}
+      description: 仅可开始下载当前发布APK，客户端禁止重定向并核验大小、摘要、包名、版本、系统要求和与当前应用相同的签名证书；已下载包可在本地再次校验后由家长确认安装
+      responses:
+        '200':
+          description: 完整APK
+          content: {application/vnd.android.package-archive: {schema: {type: string, format: binary}}}
+        '401': {description: 需要独立设备凭据}
+        '404': {description: 版本已撤回、替代或文件不存在}
   /api/admin/client-updates:
     post:
       security: [{adminCookie: [], csrfToken: []}]
@@ -447,6 +498,22 @@ components:
       description: 状态、分配或版本冲突，或范围不足两题；不得静默放宽或授权恢复
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
   schemas:
+    AndroidRelease:
+      type: object
+      required: [format, id, packageName, versionName, versionCode, minSdk, size, sha256, signerSha256, notes, publishedAt, active]
+      properties:
+        format: {const: 1}
+        id: {type: string, pattern: '^[a-f0-9]{32}$'}
+        packageName: {const: cn.quizlock.android}
+        versionName: {type: string, maxLength: 64}
+        versionCode: {type: integer, minimum: 1, maximum: 2100000000}
+        minSdk: {type: integer, minimum: 1}
+        size: {type: integer, minimum: 1, maximum: 134217728}
+        sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        signerSha256: {type: string, pattern: '^[a-f0-9]{64}$', description: APK签名叶证书DER的SHA-256，客户端同时与本机已安装应用的签名证书比较}
+        notes: {type: string}
+        publishedAt: {type: string, format: date-time}
+        active: {type: boolean}
     ClientRelease:
       type: object
       required: [id, version, platform, size, sha256, notes, publishedAt, signature]
@@ -730,9 +797,9 @@ components:
             properties:
               eventId: {type: string, minLength: 1, maxLength: 128}
               sequence: {type: integer, minimum: 1}
-              kind: {const: password_suspend}
-              suspensionId: {type: string, minLength: 1, maxLength: 128}
-              controlRevision: {type: integer, minimum: 0, description: 事件产生时设备已执行的控制版本，用于拒绝延迟旧事件覆盖新启用}
+              kind: {enum: [password_suspend, local_enable], description: 本机密码停用或客户端显式启用；local_enable 无需再次验证密码，但必须已配置恢复密码并报告 passwordReady=true}
+              suspensionId: {type: string, maxLength: 128, description: password_suspend 时必须非空；local_enable 时必须为空}
+              controlRevision: {type: integer, minimum: 0, description: 事件产生时设备已执行的控制版本，用于拒绝延迟旧事件覆盖更新的启停操作}
         receipts:
           type: array
           maxItems: 100

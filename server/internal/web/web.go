@@ -12,6 +12,7 @@ import (
 
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
+	"quizlock.local/server/internal/androidupdate"
 	"quizlock.local/server/internal/clientupdate"
 	"quizlock.local/server/internal/collector"
 	"quizlock.local/server/internal/license"
@@ -116,6 +117,9 @@ func (w *Web) headers(next http.Handler) http.Handler {
 			if r.Method == http.MethodPost && r.URL.Path == "/api/admin/client-updates" {
 				limit = clientupdate.MaxPackageSize + (1 << 20)
 			}
+			if r.Method == http.MethodPost && r.URL.Path == "/api/admin/android-updates" {
+				limit = androidupdate.MaxPackageSize + (1 << 20)
+			}
 			r.Body = http.MaxBytesReader(rw, r.Body, limit)
 		}
 		rw.Header().Set("X-Content-Type-Options", "nosniff")
@@ -123,7 +127,7 @@ func (w *Web) headers(next http.Handler) http.Handler {
 		rw.Header().Set("X-Frame-Options", "DENY")
 		rw.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'")
 		rw.Header().Set("Cache-Control", "no-store")
-		if r.Method == http.MethodPost && r.URL.Path == "/api/admin/client-updates" && r.Header.Get("X-CSRF-Token") == "" {
+		if r.Method == http.MethodPost && (r.URL.Path == "/api/admin/client-updates" || r.URL.Path == "/api/admin/android-updates") && r.Header.Get("X-CSRF-Token") == "" {
 			http.Error(rw, "页面校验已过期，请刷新后重试", http.StatusForbidden)
 			return
 		}

@@ -1,6 +1,6 @@
 # 答题锁屏
 
-Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面，部署不需要 Go、Python、Node.js 或独立数据库服务。
+Go + SQLite 后端、Windows 离线客户端与 Android 在线答题客户端。后端使用内嵌页面，部署不需要 Go、Python、Node.js 或独立数据库服务。
 
 ## 当前状态
 
@@ -10,7 +10,7 @@ Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面�
 
 ## Windows 离线客户端
 
-开发安装包为 `output/client/quizlock-windows-x64-0.7.0-dev.zip`。后台支持生成1个月、半年、1年和永久的机器绑定长码，客户端从托盘离线粘贴激活。未授权或到期后只锁屏、不出题，管理密码和后台无条件解锁保持可用。配置签发服务器见[授权部署说明](docs/licensing-setup.md)。
+开发安装包为 `output/client/quizlock-windows-x64-0.7.2-dev.zip`。桌面“答题锁屏”或托盘双击可打开控制面板，无需密码启动定时锁屏，停用及敏感设置仍需管理密码。后台支持生成1个月、半年、1年和永久的机器绑定长码，客户端从托盘离线粘贴激活。未授权或到期后只锁屏、不出题，管理密码和后台无条件解锁保持可用。配置签发服务器见[授权部署说明](docs/licensing-setup.md)。
 
 已构建的 Windows x64 安装包随仓库分卷提供，拉取后无需自行编译；合并方法、SHA-256 和构建记录见 [0.7.0-dev 安装包](releases/windows/0.7.0-dev/README.md)。
 
@@ -19,6 +19,14 @@ Go + SQLite 后端与 Windows 答题锁屏客户端。后端使用内嵌页面�
 后台“客户端版本”可上传并发布新安装包；托盘“版本更新”输入管理密码后下载，答题桌面恢复后安装，失败尝试回滚并保留本机数据。详见[版本更新说明](docs/client-updates.md)。
 
 详见[离线客户端使用说明](docs/offline-client.md)及[源码构建说明](client/README.md)。当前已通过编译、模拟时钟、原生配置映射和浏览器闭环；真实桌面隔离、中文输入、多屏、安装卸载及 Home／Pro 恢复仍待专用环境验收，不在日常桌面执行锁屏测试。
+
+## Android 客户端
+
+Android 0.3.x 使用原生 Kotlin 和与 Windows 相同的 Go 本地业务引擎，支持离线四类判题、错题与补报、5分钟基础出题、30分钟后休息10分钟、仅作用下一次的一次性奖励、本机授权及范围设置。启用无需密码，敏感设置及停用验密；Home 不解除当前限制。
+
+运行 `python3 scripts/publish-android.py --go /path/to/go` 构建 `output/android/quizlock-android-0.3.1-dev-debug.apk`，需要固定 Go Mobile 与 Android NDK。安装、已交付版本状态导入及真机范围见 [Android 客户端](docs/android-client.md)。
+
+内置更新使用后台签名 APK、管理密码确认和系统安装流程，保留已有数据；发布说明见 [Android 在线更新](docs/android-updates.md)。iOS 客户端仍待实现，三端对齐状态分别记录。
 
 ## 从源码运行
 

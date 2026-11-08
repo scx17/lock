@@ -2,6 +2,33 @@
 
 本文件记录本轮实际观察结果，未运行的检查不标为通过。
 
+## 2026-11-08 Android 共用引擎构建
+
+- Android 0.3.x 通过固定 Go Mobile `v0.0.0-20261011034528-197770444867` 生成 AAR，复用 Windows Go 引擎；工具记录在 `server/go.mod`，由 `scripts/build-mobile-core.py` 构建。
+- 使用 Go 1.27.3、既有JDK17与SDK37，NDK固定28.2.13676358，当前目标 android/arm64、API30。AAR与工具放在忽略目录，不提交机器生成文件。
+- 原生界面、主APK、独立测试APK、JVM测试及Lint构建通过，共用Go全量与vet通过。第三方许可47份附带在最终APK的assets中。
+- K60已通过0.2.4到0.3.0的应用内覆盖升级和数据导入；0.3.1补丁已构建下载，但MIUI要求机主风险验证后才能安装，不记为已部署。
+- 独立测试APK被手机拒绝安装一次，未重试。当前真机结论来自正式应用界面与专用测试周期，完整自然间隔和任意媒体播放器仍按验收记录区分。详情见 [Android对齐验证](validation/M12-android-windows-parity.md)。
+
+## 2026-11-07 Windows 本机启用构建
+
+- 用户指定的 `192.168.5.181` 为 Windows 10 专业版 10.0.19045，具有 VS 2019 Build Tools，使用其 `MSBuild\Current\Bin\MSBuild.exe` 构建原生桥接、助手与配置映射测试。
+- 目标机缺少 .NET Framework 4.8 开发引用程序集。本次在独立临时构建目录使用上述固定 NuGet 1.0.3 包，已核对 SHA-256；没有替换系统运行库。
+- Go 引擎使用本机 Go 1.27.3 交叉编译为 windows/amd64。SEB 未变更，以已发布0.7.0-dev完整包为基线，校验全部分卷及完整摘要，并确认包内 SEB 接入补丁与当前源码相同；重新构建本项目桥接与助手，将三处桥接 DLL 一并更新。SEB 原始源码、接入源码与许可证继续随完整包提供。
+- 生成0.7.1-dev完整 ZIP，Linux 和 Windows 均执行本版本引擎的 `verify-package`。完整包安装保留私有数据，版本健康回执与实际服务 PID 一致。目标机使用300%缩放，窗口尺寸按可用工作区限制。
+
+## 2026-11-07 Android 构建环境
+
+- Linux x86_64；JDK 为本机 Temurin 17.0.19。
+- Android SDK 位于 `/home/stone/Android/Sdk`，使用 Platform 37.0、Build Tools 36.0.0、Platform Tools 37.0.0。
+- Android Gradle Plugin 9.3.2 与 Gradle Wrapper 9.7.1；AGP 内置 Kotlin，无额外 Kotlin Gradle 插件。
+- 内置更新界面使用 AndroidX Activity 1.13.0 与 Core 1.18.0 的公开结果和 FileProvider 接口；服务端 APK 解析／签名验证依赖固定在 `server/go.mod`，许可证见 `third_party/apk-libraries/`。
+- Android 工程同时构建主开发 APK 和独立 instrumentation 测试 APK。默认开发签名，不读取产品授权签发私钥；正式发行签名尚未配置。
+- 本轮 Go 工具链为 `/home/stone/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go`。
+- 用户要求不运行模拟器；已通过 Wi-Fi ADB 在 Redmi K60（Xiaomi 23013RK75C／mondrian、Android 13／API 33）完成首版真实联调。构建及五项单元测试与 Lint 通过，实际验证和后续范围见 [Android 首版验证](validation/M6-android-client.md)。
+
+## 既有 Windows 环境记录
+
 | 项目 | 观察结果 |
 | --- | --- |
 | 工作系统 | Windows 11 家庭版中文版，10.0.26200，x64 |

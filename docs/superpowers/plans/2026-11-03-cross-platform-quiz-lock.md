@@ -1,6 +1,6 @@
 # 跨平台定时答题与应用限制：开源选型与实施计划
 
-状态：按用户最新要求，当前执行范围收回 Windows 第一版。Android、iOS／iPadOS 和电视适配暂时搁置，本文保留为后续需求记录；本期技术方案、依赖和验收以 [Windows 第一版技术方案与实施路线](2026-11-03-windows-v1-design-and-roadmap.md) 为准。
+状态更新（2026-11-07）：用户已要求启动 Android 手机端，当前按原生 Kotlin 实现，使用说明与实际范围见 [Android 客户端](../../android-client.md)。本文中的 React Native／Expo 选型保留为历史方案，不作为已实现能力；iOS／iPadOS 和电视适配仍搁置。Windows 方案仍以 [Windows 第一版技术方案与实施路线](2026-11-03-windows-v1-design-and-roadmap.md) 为准。
 
 日期：2026-11-03。本文仅规划，不代表已实施或通过实机测试。
 

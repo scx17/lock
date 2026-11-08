@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"quizlock.local/server/internal/androidupdate"
 	"quizlock.local/server/internal/clientupdate"
 	"quizlock.local/server/internal/device"
 )
@@ -13,16 +14,23 @@ func (w *Web) updateRepository() clientupdate.Repository {
 }
 
 func (w *Web) clientUpdateRoutes(public, admin *http.ServeMux) {
+	w.androidUpdateRoutes(public, admin)
 	admin.Handle("GET /client-updates", w.auth(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		items, err := w.updateRepository().List(r.Context())
 		if err != nil {
 			w.serverError(rw, err)
 			return
 		}
+		androidItems, err := w.androidUpdateRepository().List(r.Context())
+		if err != nil {
+			w.serverError(rw, err)
+			return
+		}
 		w.render(rw, r, "client-updates", pageData{Title: "客户端版本", Nav: "client-updates", Data: struct {
-			Ready bool
-			Items []clientupdate.Release
-		}{w.Licenses.Ready(), items}})
+			Ready        bool
+			Items        []clientupdate.Release
+			AndroidItems []androidupdate.Release
+		}{w.Licenses.Ready(), items, androidItems}})
 	})))
 	admin.Handle("POST /api/admin/client-updates", w.auth(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		controller := http.NewResponseController(rw)

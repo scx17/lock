@@ -1,0 +1,7 @@
+<resources>
+    <string name="interval_validation">间隔需为30～86400秒</string>
+    <string name="update_versions">当前版本：%1$s（%2$d）\n可用版本：%3$s</string>
+    <string name="default_server">https://</string>
+    <string name="permission_status">全屏答题守护 · 悬浮窗%1$s</string>
+    <string name="device_details">%1$s · %2$s\n%3$s\n机器码（用于后台授权）：\n%4$s%5$s</string>
+</resources>

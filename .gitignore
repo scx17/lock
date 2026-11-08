@@ -4,6 +4,11 @@
 /.tools/
 /client/**/bin/
 /client/**/obj/
+/client/android/.gradle/
+/client/android/.kotlin/
+/client/android/**/build/
+/client/android/local.properties
+/client/android/app/libs/
 /server/config.local.json
 /server/data/
 /secrets/

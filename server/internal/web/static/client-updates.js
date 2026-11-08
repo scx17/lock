@@ -1,12 +1,13 @@
 "use strict";
 
-const updateForm = document.getElementById("client-update-upload");
-const uploadStatus = document.getElementById("client-update-upload-status");
+function bindUpload(id, maximum, hint) {
+const updateForm = document.getElementById(id);
+const uploadStatus = document.getElementById(id + "-status");
 updateForm.addEventListener("submit", event => {
     event.preventDefault();
     const file = updateForm.elements.package.files[0];
-    if (!file || file.size > 512 * 1024 * 1024) {
-        uploadStatus.textContent = "请选择不超过512MiB的ZIP安装包。";
+    if (!file || file.size > maximum) {
+        uploadStatus.textContent = hint;
         return;
     }
     const button = updateForm.querySelector("button[type=submit]");
@@ -32,3 +33,7 @@ updateForm.addEventListener("submit", event => {
     };
     request.send(new FormData(updateForm));
 });
+
+}
+bindUpload("client-update-upload", 512 * 1024 * 1024, "请选择不超过512MiB的ZIP安装包。");
+bindUpload("android-update-upload", 128 * 1024 * 1024, "请选择不超过128MiB的APK安装包。");
