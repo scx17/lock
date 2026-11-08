@@ -159,6 +159,12 @@ func run() error {
 			result.Error = "控制命令格式无效"
 		} else {
 			switch cmd.Op {
+			case "enable":
+				err := engine.Enable(ctx)
+				result.OK = err == nil
+				if err != nil {
+					result.Error = err.Error()
+				}
 			case "checkUpdate":
 				engine.WakeUpdateCheck()
 				result.OK = true

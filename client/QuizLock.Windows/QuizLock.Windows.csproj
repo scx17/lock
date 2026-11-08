@@ -13,6 +13,6 @@
     <Reference Include="SafeExamBrowser.Communication.Contracts"><HintPath>$(SebBuildRoot)\SafeExamBrowser.Communication.Contracts\bin\x64\Release\SafeExamBrowser.Communication.Contracts.dll</HintPath></Reference>
   </ItemGroup>
   <ItemGroup><Compile Include="Protocol.cs" /><Compile Include="ControlClient.cs" /><Compile Include="ReminderWindow.cs" /><Compile Include="QuizSession.cs" /><Compile Include="ServiceRuntime.cs" /><Compile Include="SessionAgent.cs" /><Compile Include="ProfileWriter.cs" /><Compile Include="SystemMute.cs" /><Compile Include="PlaybackPause.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="LicenseWindow.cs" /><Compile Include="SettingsWindow.cs" /><Compile Include="UpdateWindow.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="GuardWindow.cs" /><Compile Include="LicenseWindow.cs" /><Compile Include="SettingsWindow.cs" /><Compile Include="UpdateWindow.cs" /></ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -15,24 +15,28 @@ import (
 )
 
 type Status struct {
-	Update            UpdateView         `json:"update"`
-	License           license.Info       `json:"license"`
-	LockOnly          bool               `json:"lockOnly"`
-	SettingsSource    string             `json:"settingsSource"`
-	Mode              string             `json:"mode"`
-	Phase             string             `json:"phase"`
-	CycleID           string             `json:"cycleId"`
-	PlayURL           string             `json:"playUrl,omitempty"`
-	Token             string             `json:"token,omitempty"`
-	RestoreAuthorized bool               `json:"restoreAuthorized"`
-	IntervalSeconds   int                `json:"intervalSeconds"`
-	RemainingSeconds  int64              `json:"remainingSeconds"`
-	QuestionCount     int                `json:"questionCount"`
-	PendingAnswers    int                `json:"pendingAnswers"`
-	Connected         bool               `json:"connected"`
-	PasswordReady     bool               `json:"passwordReady"`
-	LastError         string             `json:"lastError"`
-	Reminders         []reminder.Message `json:"reminders"`
+	Update                UpdateView         `json:"update"`
+	License               license.Info       `json:"license"`
+	LockOnly              bool               `json:"lockOnly"`
+	SettingsSource        string             `json:"settingsSource"`
+	Mode                  string             `json:"mode"`
+	Phase                 string             `json:"phase"`
+	CycleID               string             `json:"cycleId"`
+	PlayURL               string             `json:"playUrl,omitempty"`
+	Token                 string             `json:"token,omitempty"`
+	RestoreAuthorized     bool               `json:"restoreAuthorized"`
+	IntervalSeconds       int                `json:"intervalSeconds"`
+	RemainingSeconds      int64              `json:"remainingSeconds"`
+	QuestionCount         int                `json:"questionCount"`
+	PendingAnswers        int                `json:"pendingAnswers"`
+	Connected             bool               `json:"connected"`
+	PasswordReady         bool               `json:"passwordReady"`
+	ReceivedPolicyVersion int64              `json:"receivedPolicyVersion"`
+	AppliedPolicyVersion  int64              `json:"appliedPolicyVersion"`
+	Reason                string             `json:"reason,omitempty"`
+	HoldSeconds           int                `json:"holdSeconds,omitempty"`
+	LastError             string             `json:"lastError"`
+	Reminders             []reminder.Message `json:"reminders"`
 }
 
 func (e *Engine) SetAddress(address string) { e.mu.Lock(); e.address = address; e.mu.Unlock() }
@@ -41,8 +45,12 @@ func (e *Engine) Status(ctx context.Context) (Status, error) {
 	defer e.mu.Unlock()
 	s := e.state
 	since := e.Clock.Now().Sub(s.LastHeartbeat)
-	result := Status{Mode: s.Mode, Phase: s.Phase, CycleID: s.CycleID, IntervalSeconds: s.Policy.IntervalSeconds, PasswordReady: len(e.passwordHash) > 0, Reminders: []reminder.Message{}, Connected: !s.LastHeartbeat.IsZero() && since >= 0 && since < 15*time.Second}
+	result := Status{Mode: s.Mode, Phase: s.Phase, CycleID: s.CycleID, IntervalSeconds: int(intervalLimit(s) / time.Second), PasswordReady: len(e.passwordHash) > 0, Reminders: []reminder.Message{}, Connected: !s.LastHeartbeat.IsZero() && since >= 0 && since < 15*time.Second}
 	result.License, result.LockOnly, result.SettingsSource = e.licenseInfoLocked(s), s.LockOnly, s.AppliedSource
+	result.ReceivedPolicyVersion, result.AppliedPolicyVersion, result.Reason = s.PendingPolicy.PolicyVersion, s.Policy.PolicyVersion, s.Reason
+	if s.Reason == "rest" {
+		result.HoldSeconds = restSeconds(s)
+	}
 	result.Update = e.updateViewLocked()
 	if result.License.State == "expired" && !s.LockOnly && s.CycleID != "" {
 		result.License.Label += "（当前周期收尾）"
@@ -56,7 +64,7 @@ func (e *Engine) Status(ctx context.Context) (Status, error) {
 	if err := e.DB.QueryRowContext(ctx, "SELECT count(*) FROM pending_answers").Scan(&result.PendingAnswers); err != nil {
 		return result, err
 	}
-	result.RemainingSeconds = max(0, int64(s.Policy.IntervalSeconds)-(s.Elapsed/int64(time.Second)))
+	result.RemainingSeconds = max(0, int64(intervalLimit(s)/time.Second)-(s.Elapsed/int64(time.Second)))
 	result.RestoreAuthorized = s.Phase == "Restoring" && (s.Reason == "passed" || s.Reason == "suspended" || s.Reason == "rested")
 	if s.Phase == "StartingQuiz" || s.Phase == "Locked" {
 		result.PlayURL = e.address + "/play/" + s.Token

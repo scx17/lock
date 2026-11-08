@@ -21,15 +21,36 @@ namespace QuizLock.Agent
         private bool busy;
         private bool licensePrompted;
         private string updatePrompted;
+        private readonly EventWaitHandle showWindow;
+        private readonly bool openWindow;
+        private GuardWindow control;
+        private Forms.ToolStripItem enableMenu;
+
+        private Program(EventWaitHandle showWindow, bool openWindow)
+        {
+            this.showWindow = showWindow;
+            this.openWindow = openWindow;
+        }
 
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
             bool created;
-            using (var mutex = new Mutex(true, "Local\\QuizLock.Agent." + Process.GetCurrentProcess().SessionId, out created))
+            var session = Process.GetCurrentProcess().SessionId;
+            var showName = "Local\\QuizLock.Agent.Show." + session;
+            var open = Array.IndexOf(args, "--settings") >= 0;
+            using (var mutex = new Mutex(true, "Local\\QuizLock.Agent." + session, out created))
             {
-                if (!created) return;
-                new Program().Run();
+                if (!created)
+                {
+                    if (open)
+                    {
+                        try { using (var signal = EventWaitHandle.OpenExisting(showName)) signal.Set(); }
+                        catch (WaitHandleCannotBeOpenedException) { }
+                    }
+                    return;
+                }
+                using (var signal = new EventWaitHandle(false, EventResetMode.AutoReset, showName)) new Program(signal, open).Run();
             }
         }
 
@@ -37,6 +58,10 @@ namespace QuizLock.Agent
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             var menu = new Forms.ContextMenuStrip();
+            menu.Items.Add("打开控制面板", null, (sender, e) => Dispatcher.BeginInvoke(new Action(ShowControl)));
+            enableMenu = menu.Items.Add("启动定时锁屏（无需密码）", null, (sender, e) => Dispatcher.BeginInvoke(new Action(async () => { ShowControl(); await control.Enable(); })));
+            enableMenu.Enabled = false;
+            menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("产品授权", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new LicenseWindow().ShowDialog())));
             menu.Items.Add("版本更新", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new UpdateWindow().ShowDialog())));
             menu.Items.Add("锁屏间隔与选题范围", null, (sender, e) => Dispatcher.BeginInvoke(new Action(() => new SettingsWindow().ShowDialog())));
@@ -45,22 +70,38 @@ namespace QuizLock.Agent
             tray.Icon = System.Drawing.SystemIcons.Information;
             tray.Text = "答题锁屏 · 正在连接本机服务";
             tray.ContextMenuStrip = menu;
+            tray.DoubleClick += (sender, e) => Dispatcher.BeginInvoke(new Action(ShowControl));
             tray.Visible = true;
             timer.Interval = TimeSpan.FromSeconds(1);
             timer.Tick += Poll;
             timer.Start();
             base.OnStartup(args);
+            if (openWindow) ShowControl();
+        }
+
+        private void ShowControl()
+        {
+            if (control == null)
+            {
+                control = new GuardWindow(Password);
+                control.Closed += (sender, args) => control = null;
+                control.Show();
+            }
+            if (control.WindowState == WindowState.Minimized) control.WindowState = WindowState.Normal;
+            control.Activate();
         }
 
         private async void Poll(object sender, EventArgs args)
         {
+            if (showWindow.WaitOne(0)) ShowControl();
             if (busy) return;
             busy = true;
             try
             {
                 var reply = await Task.Run(() => ControlClient.Send(new Request { op = "status" }));
-                if (!reply.ok || reply.status == null) { tray.Text = "答题锁屏 · 本机服务暂不可用"; return; }
+                if (!reply.ok || reply.status == null) { enableMenu.Enabled = false; tray.Text = "答题锁屏 · 本机服务暂不可用"; return; }
                 var state = reply.status;
+                enableMenu.Enabled = state.mode == "suspended" && state.phase == "Exempt" && state.passwordReady && state.update?.state != "installing";
                 if (state.update?.state == "available" && state.update.release?.id != updatePrompted && state.phase != "Locked" && state.phase != "StartingQuiz")
                 {
                     updatePrompted = state.update.release.id;
@@ -105,9 +146,9 @@ namespace QuizLock.Agent
 
         private void Password()
         {
-            var window = new Window { Title = "持续停用定时锁屏", Width = 430, Height = 250, WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true };
+            var window = new Window { Title = "持续停用定时锁屏", Width = 430, Height = 300, WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true };
             var panel = new StackPanel { Margin = new Thickness(24) };
-            panel.Children.Add(new TextBlock { Text = "密码正确后会持续停用定时锁屏，重启或断网后保持；需在后台明确重新启用。", TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(new TextBlock { Text = "密码正确后持续停用定时锁屏。之后从控制面板或托盘点击启动即可恢复，无需再次验证密码。", TextWrapping = TextWrapping.Wrap });
             var input = new PasswordBox { Margin = new Thickness(0, 18, 0, 18), FontSize = 18 };
             panel.Children.Add(input);
             var button = new Button { Content = "验证并持续停用", Height = 36 };
@@ -117,7 +158,10 @@ namespace QuizLock.Agent
                 else MessageBox.Show(window, "密码错误或验证暂不可用，请稍后重试。", "验证未通过");
                 input.Clear();
             };
-            panel.Children.Add(button); window.Content = panel; window.ShowDialog();
+            panel.Children.Add(button);
+            var cancel = new Button { Content = "关闭", Height = 32, Margin = new Thickness(0, 8, 0, 0), IsCancel = true };
+            cancel.Click += (sender, args) => window.Close();
+            panel.Children.Add(cancel); window.Content = panel; window.ShowDialog();
         }
 
         protected override void OnExit(ExitEventArgs args) { timer.Stop(); tray.Dispose(); runtime?.Dispose(); base.OnExit(args); }

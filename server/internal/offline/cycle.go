@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -15,9 +16,11 @@ import (
 )
 
 const (
-	answerHold   = 30 * time.Second
-	restInterval = 30 * time.Minute
-	restDuration = 10 * time.Minute
+	answerHold       = 30 * time.Second
+	restInterval     = 30 * time.Minute
+	restDuration     = 10 * time.Minute
+	continueBonus    = 5 * time.Minute
+	maxContinueBonus = 30 * time.Minute
 )
 
 func (e *Engine) beginCycle(ctx context.Context, tx *sql.Tx, s *localState) error {
@@ -47,6 +50,7 @@ func (e *Engine) beginCycle(ctx context.Context, tx *sql.Tx, s *localState) erro
 		}
 	}
 	s.Policy = policy
+	s.QuizBonus, s.NextQuizBonus = cappedBonus(s.NextQuizBonus), 0
 	s.CycleID = uuid.NewString()
 	s.Token = rand.Text() + rand.Text()
 	s.Elapsed = 0
@@ -99,7 +103,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			return err
 		}
 	}
-	if e.state.Mode == "enabled" && e.state.Phase == "Counting" && e.state.Elapsed >= int64(time.Duration(e.state.Policy.IntervalSeconds)*time.Second) {
+	if e.state.Mode == "enabled" && e.state.Phase == "Counting" && e.state.Elapsed >= int64(intervalLimit(e.state)) {
 		return e.persist(ctx, func(tx *sql.Tx, s *localState) error {
 			if s.LockOnly {
 				s.Phase = "StartingQuiz"
@@ -118,14 +122,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 			return nil
 		})
 	}
-	if e.state.Mode == "enabled" && !e.state.LockOnly && e.state.Phase == "Counting" && e.state.RestElapsed >= int64(restInterval) {
+	if e.state.Mode == "enabled" && !e.state.LockOnly && e.state.Phase == "Counting" && e.state.RestElapsed >= int64(restLimit(e.state)) {
 		return e.persist(ctx, func(_ *sql.Tx, s *localState) error {
-			if s.LockOnly || s.Phase != "Counting" || s.RestElapsed < int64(restInterval) {
+			if s.LockOnly || s.Phase != "Counting" || s.RestElapsed < int64(restLimit(*s)) {
 				return nil
 			}
 			s.Phase, s.Reason = "StartingQuiz", "rest"
 			s.LockOnly = true
 			s.RestElapsed = 0
+			s.RestBonus = 0
 			s.HoldElapsed, s.HoldStarted, s.AnsweredCorrect = 0, true, false
 			return nil
 		})
@@ -183,15 +188,15 @@ func currentView(s localState, pool []CachedQuestion) (quiz.View, error) {
 	if s.AnsweredCorrect {
 		seconds := holdSeconds(s)
 		result.Correct = true
+		result.ContinueReady = true
 		result.HoldSeconds = &seconds
 		result.AssignmentID = ""
-		result.Message = "回答正确，倒计时结束后解锁。"
+		result.IntervalBonusSeconds = cappedBonus(s.NextQuizBonus)
+		result.Message = fmt.Sprintf("回答正确。本轮至少满 30 秒后解锁，也可以继续答题。下一次出题奖励 %d 分钟，下一次休息延后 %d 分钟；奖励各最多 30 分钟，用完恢复原间隔。", result.IntervalBonusSeconds/60, cappedBonus(s.RestBonus)/60)
 		return result, nil
 	}
 	q := quiz.Project(pool[s.Index].Question.Core.Model())
 	result.Question = &q
-	seconds := holdSeconds(s)
-	result.HoldSeconds = &seconds
 	return result, nil
 }
 
@@ -210,6 +215,30 @@ func holdSeconds(s localState) int {
 	return remainingSeconds(answerHold, s.HoldElapsed, s.HoldStarted)
 }
 
+func cappedBonus(seconds int) int {
+	limit := int(maxContinueBonus / time.Second)
+	if seconds < 0 {
+		return 0
+	}
+	if seconds > limit {
+		return limit
+	}
+	return seconds
+}
+
+func intervalLimit(s localState) time.Duration {
+	return time.Duration(s.Policy.IntervalSeconds)*time.Second + time.Duration(cappedBonus(s.QuizBonus))*time.Second
+}
+
+func restLimit(s localState) time.Duration {
+	return restInterval + time.Duration(cappedBonus(s.RestBonus))*time.Second
+}
+
+func grantAnswerBonus(s *localState) {
+	s.NextQuizBonus = cappedBonus(cappedBonus(s.NextQuizBonus) + int(continueBonus/time.Second))
+	s.RestBonus = cappedBonus(cappedBonus(s.RestBonus) + int(continueBonus/time.Second))
+}
+
 func restSeconds(s localState) int {
 	return remainingSeconds(restDuration, s.HoldElapsed, s.HoldStarted)
 }
@@ -224,7 +253,7 @@ func (e *Engine) Current(ctx context.Context, token string) (quiz.View, error) {
 		return quiz.View{}, err
 	}
 	if !e.state.LockOnly && !e.state.HoldStarted && (e.state.Phase == "StartingQuiz" || e.state.Phase == "Locked") {
-		// 倒计时从页面第一次取题开始，SEB 启动不计入这 30 秒。
+		// 最短停留从页面第一次取题开始，SEB 启动不计入这 30 秒。答题本身不限时。
 		e.state.HoldStarted = true
 		e.state.HoldElapsed = 0
 	}
@@ -288,12 +317,13 @@ func (e *Engine) Answer(ctx context.Context, token string, input quiz.AnswerInpu
 		if _, err := tx.ExecContext(ctx, "INSERT INTO pending_answers(sequence,event_id,json) VALUES(?,?,?)", event.Sequence, event.EventID, string(raw)); err != nil {
 			return err
 		}
+		if !s.HoldStarted {
+			s.HoldStarted = true
+			s.HoldElapsed = 0
+		}
 		if correct {
 			s.AnsweredCorrect = true
-			if !s.HoldStarted {
-				s.HoldStarted = true
-				s.HoldElapsed = 0
-			}
+			grantAnswerBonus(s)
 			if s.HoldElapsed >= int64(answerHold) {
 				s.Phase, s.Reason = "Restoring", "passed"
 			}
@@ -303,7 +333,7 @@ func (e *Engine) Answer(ctx context.Context, token string, input quiz.AnswerInpu
 				return err
 			}
 			s.Index, s.AssignmentID = index, uuid.NewString()
-			s.HoldStarted, s.HoldElapsed, s.AnsweredCorrect = true, 0, false
+			s.AnsweredCorrect = false
 		}
 		result, err = currentView(*s, pool)
 		if err != nil {
@@ -311,6 +341,33 @@ func (e *Engine) Answer(ctx context.Context, token string, input quiz.AnswerInpu
 		}
 		raw, _ = json.Marshal(result)
 		_, err = tx.ExecContext(ctx, "INSERT INTO answers(cycle_id,request_id,request,response) VALUES(?,?,?,?)", s.CycleID, input.RequestID, string(request), string(raw))
+		return err
+	})
+	return result, err
+}
+
+func (e *Engine) Continue(ctx context.Context, token string) (quiz.View, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if token == "" || token != e.state.Token {
+		return quiz.View{}, quiz.ErrNotFound
+	}
+	var result quiz.View
+	err := e.persist(ctx, func(tx *sql.Tx, s *localState) error {
+		if s.LockOnly || !s.AnsweredCorrect || (s.Phase != "StartingQuiz" && s.Phase != "Locked") {
+			return quiz.ErrConflict
+		}
+		pool, err := readPool(ctx, tx, s.CycleID)
+		if err != nil {
+			return err
+		}
+		index, err := pick(ctx, tx, pool, s.Index)
+		if err != nil {
+			return err
+		}
+		s.Index, s.AssignmentID = index, uuid.NewString()
+		s.AnsweredCorrect = false
+		result, err = currentView(*s, pool)
 		return err
 	})
 	return result, err

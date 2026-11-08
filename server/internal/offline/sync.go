@@ -286,10 +286,24 @@ func (e *Engine) Upload(ctx context.Context) error {
 	})
 }
 
+func (e *Engine) TriggerSync() {
+	select {
+	case e.networkWake <- struct{}{}:
+	default:
+	}
+}
+
 func (e *Engine) RunNetwork(ctx context.Context, version string) {
-	if e.network.ServerURL == "" {
-		<-ctx.Done()
-		return
+	for {
+		network, _, _ := e.ConnectionInfo()
+		if network.ServerURL != "" {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-e.networkWake:
+		}
 	}
 	var group sync.WaitGroup
 	for _, job := range []struct {
@@ -300,6 +314,10 @@ func (e *Engine) RunNetwork(ctx context.Context, version string) {
 		group.Add(1)
 		go func() {
 			defer group.Done()
+			var wake <-chan struct{}
+			if job.kind == "connection" {
+				wake = e.networkWake
+			}
 			for {
 				err := job.run(ctx)
 				if ctx.Err() != nil {
@@ -310,6 +328,7 @@ func (e *Engine) RunNetwork(ctx context.Context, version string) {
 				case <-ctx.Done():
 					return
 				case <-time.After(job.interval):
+				case <-wake:
 				}
 			}
 		}()

@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '0.7.0-dev',
+    [string]$Version = '0.7.2-dev',
     [string]$SebSource,
     [string]$GoPath,
     [string]$VCRedistPath,

@@ -125,7 +125,7 @@ func TestOfflineReconnectUpdatesAndUploadsExactlyOnce(t *testing.T) {
 	if status(t, e).Connected {
 		t.Fatal("离线仍显示在线")
 	}
-	c.advance(280 * time.Second)
+	c.advance(580 * time.Second)
 	if err := e.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}

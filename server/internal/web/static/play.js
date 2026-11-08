@@ -4,6 +4,7 @@ const quiz = document.getElementById("quiz");
 const answerForm = document.getElementById("answer-form");
 const answerFields = document.getElementById("answers");
 const submit = document.getElementById("submit-answer");
+const continueAnswer = document.getElementById("continue-answer");
 const status = document.getElementById("status");
 const retry = document.getElementById("retry-load");
 let current;
@@ -35,27 +36,27 @@ function formatRemain(seconds) {
 
 function applyHold(view) {
     const hold = document.getElementById("hold");
-    if (view.holdSeconds == null) {
-        hold.hidden = true;
-        hold.classList.remove("rest");
-        return;
-    }
     if (view.lockOnly) {
+        if (view.holdSeconds == null) {
+            hold.hidden = true;
+            hold.classList.remove("rest");
+            return;
+        }
         hold.hidden = false;
         hold.classList.add("rest");
         hold.textContent = view.holdSeconds > 0 ? formatRemain(view.holdSeconds) : "正在解锁";
         return;
     }
     hold.classList.remove("rest");
-    document.getElementById("quiz-instructions").textContent = "每次作答锁定 30 秒。答错立刻换下一题并重新计时，答对也要等这 30 秒走完才解锁。";
-    if (view.passed) {
+    document.getElementById("quiz-instructions").textContent = quiz.dataset.offlineClient === "true"
+        ? "答题不限时。答错立刻换题。答对可以继续答题；本轮从打开题目起至少满 30 秒才解锁。每答对一题，下一次出题和休息各延后 5 分钟，最多 30 分钟；奖励只用一次，用完恢复原间隔。"
+        : "答题不限时。答错立刻换题，答对后恢复使用。";
+    if (view.passed || !view.correct || view.holdSeconds == null) {
         hold.hidden = true;
         return;
     }
     hold.hidden = false;
-    hold.textContent = view.correct
-        ? (view.holdSeconds > 0 ? `还需 ${view.holdSeconds} 秒解锁` : "正在解锁")
-        : (view.holdSeconds > 0 ? `剩余 ${view.holdSeconds} 秒` : "时间已到");
+    hold.textContent = view.holdSeconds > 0 ? `还需 ${view.holdSeconds} 秒解锁` : "正在解锁";
 }
 
 function show(view, wrong = false) {
@@ -64,6 +65,7 @@ function show(view, wrong = false) {
     answerFields.replaceChildren();
     retry.hidden = true;
     answerForm.hidden = view.passed || view.lockOnly || view.correct;
+    continueAnswer.hidden = !view.continueReady || view.passed;
     applyHold(view);
     if (view.lockOnly) {
         const resting = view.holdSeconds != null;
@@ -85,7 +87,7 @@ function show(view, wrong = false) {
     }
     if (view.correct) {
         document.getElementById("prompt").textContent = "回答正确！";
-        status.textContent = "倒计时结束后解锁。";
+        status.textContent = view.message || "本轮满 30 秒后解锁，也可以继续答题。";
         return;
     }
     const question = view.question;
@@ -155,6 +157,16 @@ answerForm.addEventListener("submit", async event => {
         if (error.status === 409 || error.status === 404) { pending = undefined; }
         retry.hidden = false;
     } finally { busy = false; submit.disabled = !current || current.passed || current.correct || current.lockOnly; }
+});
+continueAnswer.addEventListener("click", async () => {
+    if (busy || !current || !current.continueReady) return;
+    busy = true;
+    continueAnswer.disabled = true;
+    try { show(await request("/api/quiz/continue", {})); }
+    catch (error) {
+        status.textContent = error.message;
+        if (error.status === 409 || error.status === 404) load();
+    } finally { busy = false; continueAnswer.disabled = false; }
 });
 retry.addEventListener("click", load);
 load();

@@ -101,6 +101,10 @@ func Handler(e *offline.Engine) (http.Handler, error) {
 		view, err := e.Answer(r.Context(), token(r), input)
 		write(rw, view, err)
 	})
+	mux.HandleFunc("POST /api/quiz/continue", func(rw http.ResponseWriter, r *http.Request) {
+		view, err := e.Continue(r.Context(), token(r))
+		write(rw, view, err)
+	})
 	mux.HandleFunc("GET /play/{token}", func(rw http.ResponseWriter, r *http.Request) {
 		if _, err := e.Current(r.Context(), r.PathValue("token")); err != nil {
 			http.Error(rw, "本轮已结束，请等待客户端恢复", 410)

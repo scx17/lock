@@ -9,7 +9,7 @@ if(!$NoRestart -and (Get-Service -Name QuizLock -ErrorAction SilentlyContinue)){
 $taskPasswordPlain=$null
 try {
     if($SetPassword){
-        $taskSecure=Read-Host '设置本地管理密码（10～72 个 UTF-8 字节）' -AsSecureString
+        $taskSecure=Read-Host '设置本地管理密码（6～72 个 UTF-8 字节）' -AsSecureString
         $taskPointer=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($taskSecure)
         try{$taskPasswordPlain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($taskPointer)}finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($taskPointer)}
         $taskConfirm=Read-Host '再次输入本地管理密码' -AsSecureString

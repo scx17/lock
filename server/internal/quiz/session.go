@@ -27,14 +27,16 @@ type PublicQuestion struct {
 }
 
 type View struct {
-	LockOnly     bool            `json:"lockOnly,omitempty"`
-	Message      string          `json:"message,omitempty"`
-	SessionID    string          `json:"sessionId"`
-	AssignmentID string          `json:"assignmentId,omitempty"`
-	Question     *PublicQuestion `json:"question,omitempty"`
-	Passed       bool            `json:"passed"`
-	Correct      bool            `json:"correct,omitempty"`
-	HoldSeconds  *int            `json:"holdSeconds,omitempty"`
+	LockOnly             bool            `json:"lockOnly,omitempty"`
+	Message              string          `json:"message,omitempty"`
+	SessionID            string          `json:"sessionId"`
+	AssignmentID         string          `json:"assignmentId,omitempty"`
+	Question             *PublicQuestion `json:"question,omitempty"`
+	Passed               bool            `json:"passed"`
+	Correct              bool            `json:"correct,omitempty"`
+	HoldSeconds          *int            `json:"holdSeconds,omitempty"`
+	ContinueReady        bool            `json:"continueReady,omitempty"`
+	IntervalBonusSeconds int             `json:"intervalBonusSeconds,omitempty"`
 }
 
 type Session struct {

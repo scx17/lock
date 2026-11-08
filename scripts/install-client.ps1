@@ -65,9 +65,12 @@ if(!(Get-Service -Name QuizLock -ErrorAction SilentlyContinue)){
 }
 & sc.exe failure QuizLock reset= 86400 actions= restart/5000/restart/10000/restart/30000 | Out-Null
 $taskShell=New-Object -ComObject WScript.Shell
-$taskShortcut=$taskShell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('CommonPrograms')) '答题锁屏.lnk'))
-$taskShortcut.TargetPath=Join-Path $taskInstallRoot 'Agent\QuizLock.Agent.exe'
-$taskShortcut.WorkingDirectory=Join-Path $taskInstallRoot 'Agent'
-$taskShortcut.Save()
+foreach($taskShortcutDirectory in @([Environment]::GetFolderPath('CommonPrograms'),[Environment]::GetFolderPath('CommonDesktopDirectory'))){
+    $taskShortcut=$taskShell.CreateShortcut((Join-Path $taskShortcutDirectory '答题锁屏.lnk'))
+    $taskShortcut.TargetPath=Join-Path $taskInstallRoot 'Agent\QuizLock.Agent.exe'
+    $taskShortcut.Arguments='--settings'
+    $taskShortcut.WorkingDirectory=Join-Path $taskInstallRoot 'Agent'
+    $taskShortcut.Save()
+}
 Start-Service -Name QuizLock
-Write-Output '安装完成。默认每300秒锁屏；授权后按范围出题，未授权只锁屏。托盘可设置间隔、范围和管理密码；断网不影响本地运行。'
+Write-Output '安装完成。默认每300秒锁屏；授权后按范围出题，未授权只锁屏。桌面快捷方式可打开控制面板，无需密码启动守护；托盘可设置间隔、范围和管理密码，断网不影响本地运行。'

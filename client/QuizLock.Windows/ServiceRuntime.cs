@@ -166,7 +166,7 @@ namespace QuizLock.Windows
                     case "authorize":
                         reply = instance.stopping && instance.TokenMatches(request.token) ? new Reply { ok = true, authorized = true } : instance.Invoke(request);
                         break;
-                    case "password": case "displayed": case "activate": case "settings": case "saveSettings": case "changePassword": case "checkUpdate": case "requestUpdate":
+                    case "enable": case "password": case "displayed": case "activate": case "settings": case "saveSettings": case "changePassword": case "checkUpdate": case "requestUpdate":
                         reply = instance.Invoke(request);
                         break;
                     case "started":

@@ -2,11 +2,17 @@ package offline
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
+	"encoding/base64"
 	"errors"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/crypto/pbkdf2"
 	"quizlock.local/server/internal/license"
 )
 
@@ -56,16 +62,38 @@ func (e *Engine) Activate(ctx context.Context, code string) error {
 }
 
 func (e *Engine) checkPasswordLocked(ctx context.Context, password string) (bool, error) {
-	if len(password) > 72 || len(e.passwordHash) == 0 {
+	legacy := strings.HasPrefix(string(e.passwordHash), androidPasswordPrefix)
+	if len(e.passwordHash) == 0 || (!legacy && len(password) > 72) || (legacy && (!utf8.ValidString(password) || utf8.RuneCountInString(password) > 128)) {
 		return false, nil
 	}
 	if e.Clock.Now().Before(e.state.PasswordBlockedUntil) {
 		return false, errors.New("密码尝试过多，请稍后重试")
 	}
 	correct := bcrypt.CompareHashAndPassword(e.passwordHash, []byte(password)) == nil
-	err := e.persist(ctx, func(_ *sql.Tx, s *localState) error {
+	var upgraded []byte
+	var err error
+	if legacy {
+		parts := strings.Split(strings.TrimPrefix(string(e.passwordHash), androidPasswordPrefix), ".")
+		if len(parts) == 2 {
+			salt, a := base64.StdEncoding.DecodeString(parts[0])
+			expected, b := base64.StdEncoding.DecodeString(parts[1])
+			correct = a == nil && b == nil && len(salt) == 16 && len(expected) == 32 && subtle.ConstantTimeCompare(expected, pbkdf2.Key([]byte(password), salt, 210000, 32, sha256.New)) == 1
+		}
+		if correct && len(password) <= 72 {
+			upgraded, err = bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+			if err != nil {
+				return false, err
+			}
+		}
+	}
+	err = e.persist(ctx, func(tx *sql.Tx, s *localState) error {
 		if correct {
 			s.PasswordFailures, s.PasswordBlockedUntil = 0, time.Time{}
+			if upgraded != nil {
+				if _, err := tx.ExecContext(ctx, "UPDATE settings SET value=? WHERE key='password_hash'", string(upgraded)); err != nil {
+					return err
+				}
+			}
 		} else {
 			s.PasswordFailures++
 			if s.PasswordFailures >= 5 {
@@ -74,6 +102,9 @@ func (e *Engine) checkPasswordLocked(ctx context.Context, password string) (bool
 		}
 		return nil
 	})
+	if err == nil && upgraded != nil {
+		e.passwordHash = upgraded
+	}
 	return correct, err
 }
 
@@ -87,8 +118,8 @@ func (e *Engine) ChangePassword(ctx context.Context, oldPassword, newPassword st
 	if !correct {
 		return errors.New("管理密码错误")
 	}
-	if len(newPassword) < 10 || len(newPassword) > 72 {
-		return errors.New("新密码长度需为10～72个UTF-8字节")
+	if len(newPassword) < 6 || len(newPassword) > 72 {
+		return errors.New("新密码长度需为6～72个UTF-8字节")
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
 	if err != nil {

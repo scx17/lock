@@ -7,7 +7,7 @@
 在完整仓库根目录执行：
 
 ```powershell
-powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.0-dev
+powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.2-dev
 ```
 
 构建机需要 Go 1.27.3、Python 3.9+、VS 2019 MSBuild 和 .NET Framework 4.8 引用程序集，以及已恢复 NuGet 依赖的 SEB `v3.10.3` 源码和固定VC++ x64离线运行库。路径、版本及摘要见 `docs/build-environment.md`，可用 `-SebSource`、`-GoPath`、`-MSBuildPath`、`-VCRedistPath` 指定文件。目标电脑无需 Go、Python 或 Node.js，包内运行库不临时联网下载。
@@ -35,3 +35,7 @@ python scripts/patch-seb.py --source output/client-build/review/source --project
 ## 版本更新
 
 新包携带 `version.json`，后台可上传发布，托盘通过管理密码确认更新。服务从私有数据目录启动独立Go更新器，完整替换程序并核对健康回执，失败回滚；使用与边界见 [版本更新说明](../docs/client-updates.md)。
+
+0.7.1-dev 增加桌面控制面板和本机无需密码启动守护，停用及敏感设置仍需管理密码。快捷方式使用 `--settings`；助手已运行时唤起原控制面板，关闭窗口不退出助手。服务、Runtime 和 Agent 使用同一份桥接程序集，升级时必须一并替换。
+
+0.7.2-dev 修复奖励永久延长所有后续周期的问题。当前出题奖励、下一轮待用奖励和下次休息奖励分别保存，各自在对应周期使用一次，保留答对奖励及30分钟上限。

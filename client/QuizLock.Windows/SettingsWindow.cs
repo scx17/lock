@@ -33,7 +33,9 @@ namespace QuizLock.Windows
 
         public SettingsWindow()
         {
-            Title = "锁屏间隔与选题范围"; Width = 620; Height = 740; MinWidth = 500; MinHeight = 560;
+            Title = "锁屏间隔与选题范围";
+            Width = Math.Min(620, SystemParameters.WorkArea.Width); Height = Math.Min(740, SystemParameters.WorkArea.Height);
+            MinWidth = Math.Min(500, Width); MinHeight = Math.Min(560, Height);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             var panel = new StackPanel { Margin = new Thickness(24) };
             panel.Children.Add(new TextBlock { Text = "设置下一周期生效，不重置当前计时。取消本机设置后使用后台策略。未授权时按所选间隔锁屏，但不出题。", TextWrapping = TextWrapping.Wrap });
@@ -46,7 +48,12 @@ namespace QuizLock.Windows
             var change = new Button { Content = "修改管理密码", Height = 32, Margin = new Thickness(0, 12, 0, 0) };
             change.Click += (sender, args) => new PasswordChangeWindow { Owner = this }.ShowDialog();
             panel.Children.Add(change);
-            Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            var shell = new DockPanel();
+            var close = new Button { Content = "关闭", Height = 34, MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(24, 8, 24, 16), IsCancel = true };
+            close.Click += (sender, args) => Close();
+            DockPanel.SetDock(close, Dock.Bottom); shell.Children.Add(close);
+            shell.Children.Add(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            Content = shell;
             grade.SelectionChanged += FiltersChanged; subject.SelectionChanged += FiltersChanged; semester.SelectionChanged += FiltersChanged;
             book.SelectionChanged += (sender, args) => { if (!loading) UpdateLessons(0, 0); };
             mode.SelectionChanged += (sender, args) => { if (!loading) { UpdateBooks(Selected(book), Selected(from), Selected(to)); UpdateEnabled(); } };
@@ -152,7 +159,7 @@ namespace QuizLock.Windows
             {
                 panel.Children.Add(new TextBlock { Text = item.Item1, Margin = new Thickness(0, 10, 0, 4) }); item.Item2.Height = 30; panel.Children.Add(item.Item2);
             }
-            var status = new TextBlock { Text = "建议使用至少10位字母和数字。忘记密码时，可由Windows管理员运行配置脚本重置。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
+            var status = new TextBlock { Text = "密码长度为6～72个UTF-8字节。忘记密码时，可由Windows管理员运行配置脚本重置。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
             var save = new Button { Content = "验证旧密码并更改", Height = 36 };
             panel.Children.Add(status); panel.Children.Add(save); Content = panel;
             save.Click += async (sender, args) =>

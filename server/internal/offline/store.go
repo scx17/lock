@@ -78,6 +78,9 @@ type localState struct {
 	HoldElapsed          int64              `json:"holdElapsed"`
 	HoldStarted          bool               `json:"holdStarted"`
 	AnsweredCorrect      bool               `json:"answeredCorrect"`
+	QuizBonus            int                `json:"quizBonusSeconds"`
+	NextQuizBonus        int                `json:"nextQuizBonusSeconds"`
+	RestBonus            int                `json:"restBonusSeconds"`
 	Boot                 string             `json:"boot"`
 	Tick                 int64              `json:"tick"`
 	CleanStop            bool               `json:"cleanStop"`
@@ -101,6 +104,7 @@ type Engine struct {
 	directory       string
 	version         string
 	updateWake      chan struct{}
+	networkWake     chan struct{}
 	LicenseVerifier license.Verifier
 	machineID       string
 	mu              sync.Mutex
@@ -118,6 +122,20 @@ func defaultPolicy() quiz.Policy {
 }
 
 func Open(directory string, clock Clock) (*Engine, error) {
+	machineID, _ := license.MachineID()
+	return openEngine(directory, clock, machineID)
+}
+
+// OpenWithIdentity 由移动平台提供按应用签名隔离的机器码，业务引擎不读取手机硬件标识。
+func OpenWithIdentity(directory string, clock Clock, machineID string) (*Engine, error) {
+	normalized, err := license.NormalizeMachineID(machineID)
+	if err != nil {
+		return nil, err
+	}
+	return openEngine(directory, clock, normalized)
+}
+
+func openEngine(directory string, clock Clock, machineID string) (*Engine, error) {
 	db, err := storage.OpenSQLite(filepath.Join(directory, "client.sqlite3"))
 	if err != nil {
 		return nil, err
@@ -126,8 +144,7 @@ func Open(directory string, clock Clock) (*Engine, error) {
 		db.Close()
 		return nil, err
 	}
-	machineID, _ := license.MachineID()
-	e := &Engine{DB: db, Clock: clock, LicenseVerifier: license.DefaultVerifier(), machineID: machineID, directory: directory, version: "dev", updateWake: make(chan struct{}, 1)}
+	e := &Engine{DB: db, Clock: clock, LicenseVerifier: license.DefaultVerifier(), machineID: machineID, directory: directory, version: "dev", updateWake: make(chan struct{}, 1), networkWake: make(chan struct{}, 1)}
 	var raw string
 	err = db.QueryRow("SELECT json FROM state WHERE id=1").Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -248,8 +265,8 @@ func (e *Engine) Configure(ctx context.Context, c Configuration) error {
 	}
 	hash := e.passwordHash
 	if c.Password != "" {
-		if len(c.Password) < 10 || len(c.Password) > 72 {
-			return errors.New("本地管理密码需为 10～72 字节")
+		if len(c.Password) < 6 || len(c.Password) > 72 {
+			return errors.New("本地管理密码需为 6～72 个 UTF-8 字节")
 		}
 		var err error
 		hash, err = bcrypt.GenerateFromPassword([]byte(c.Password), bcrypt.DefaultCost)

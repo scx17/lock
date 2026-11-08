@@ -336,6 +336,7 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 	}
 	result := SyncResult{AcknowledgedEvents: []string{}, ServerTime: now.UTC().Format(time.RFC3339Nano)}
 	localControlFloor := int64(-1)
+	cancelSessions := false
 	events := slices.Clone(input.Events)
 	slices.SortFunc(events, func(a, b Event) int {
 		if a.Sequence < b.Sequence {
@@ -347,8 +348,12 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 		return 0
 	})
 	for _, event := range events {
-		if event.EventID == "" || len(event.EventID) > 128 || event.Sequence < 1 || event.Kind != "password_suspend" || event.SuspensionID == "" || len(event.SuspensionID) > 128 || event.ControlRevision < 0 || event.ControlRevision > input.ExecutedRevision {
-			return result, errors.New("本地停用事件格式无效")
+		if event.EventID == "" || len(event.EventID) > 128 || event.Sequence < 1 ||
+			(event.Kind != "password_suspend" && event.Kind != "local_enable") ||
+			(event.Kind == "password_suspend" && event.SuspensionID == "") ||
+			(event.Kind == "local_enable" && (event.SuspensionID != "" || !input.PasswordReady)) ||
+			len(event.SuspensionID) > 128 || event.ControlRevision < 0 || event.ControlRevision > input.ExecutedRevision {
+			return result, errors.New("本地启停事件格式无效")
 		}
 		raw, _ := json.Marshal(event)
 		var previous string
@@ -367,7 +372,12 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 			return result, err
 		}
 		if event.Sequence > d.LocalSequence && event.ControlRevision >= d.ExecutedRevision {
-			d.ActualMode, d.DesiredMode, d.SuspensionID = "suspended", "suspended", event.SuspensionID
+			if event.Kind == "local_enable" {
+				d.ActualMode, d.DesiredMode, d.SuspensionID = "enabled", "enabled", ""
+			} else {
+				d.ActualMode, d.DesiredMode, d.SuspensionID = "suspended", "suspended", event.SuspensionID
+				cancelSessions = true
+			}
 			localControlFloor = max(localControlFloor, event.ControlRevision)
 		}
 		d.LocalSequence = max(d.LocalSequence, event.Sequence)
@@ -393,15 +403,24 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 		if c.Revision <= d.ExecutedRevision {
 			status = "superseded"
 		} else if status == "executed" {
+			if c.Kind == "suspend" {
+				cancelSessions = true
+			}
 			if c.Revision <= localControlFloor {
-				// 事件产生前已执行的控制只补记回执，不覆盖其后的本地密码停用。
+				// 事件产生前已执行的控制只补记回执，不覆盖其后的本地启停。
 			} else if c.Kind == "enable" {
 				if c.ExpectedSuspensionID != d.SuspensionID || !input.PasswordReady {
 					return result, quiz.ErrConflict
 				}
 				d.ActualMode, d.SuspensionID = "enabled", ""
+				if c.Revision == d.ControlRevision {
+					d.DesiredMode = "enabled"
+				}
 			} else {
 				d.ActualMode, d.SuspensionID = "suspended", c.SuspensionID
+				if c.Revision == d.ControlRevision {
+					d.DesiredMode = "suspended"
+				}
 			}
 			d.ExecutedRevision = c.Revision
 		}
@@ -424,7 +443,7 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 	d.ReceivedVersion = max(d.ReceivedVersion, input.ReceivedVersion)
 	d.AppliedVersion = max(d.AppliedVersion, input.AppliedVersion)
 	d.PasswordReady, d.CycleID, d.Phase, d.LastSeen = input.PasswordReady, input.CycleID, input.Phase, now.UTC().Format(time.RFC3339Nano)
-	if d.ActualMode == "suspended" {
+	if cancelSessions || d.ActualMode == "suspended" {
 		if _, err := tx.ExecContext(ctx, "UPDATE quiz_sessions SET state='cancelled' WHERE device_id=? AND state IN ('active','passed')", id); err != nil {
 			return result, err
 		}
@@ -438,6 +457,11 @@ func (s *Service) Sync(ctx context.Context, id string, input SyncInput, now time
 			d.DesiredMode = d.ActualMode
 		} else {
 			result.Command = &c
+			if c.Kind == "suspend" {
+				d.DesiredMode = "suspended"
+			} else {
+				d.DesiredMode = "enabled"
+			}
 		}
 	} else if !errors.Is(err, sql.ErrNoRows) {
 		return result, err
