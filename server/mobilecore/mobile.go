@@ -95,6 +95,9 @@ func NewRuntime(directory, machineID, version, legacy string, clock Clock) (*Run
 			}
 		}
 	}
+	if err := engine.Start(context.Background()); err != nil {
+		return nil, err
+	}
 	handler, err := offlinehttp.Handler(engine)
 	if err != nil {
 		return nil, err

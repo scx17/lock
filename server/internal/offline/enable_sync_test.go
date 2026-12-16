@@ -15,7 +15,15 @@ import (
 	"quizlock.local/server/internal/web"
 )
 
-func TestLocalEnableUploadsAfterOfflinePasswordStop(t *testing.T) {
+func TestLocalAndStartupEnableUploadAfterOfflinePasswordStop(t *testing.T) {
+	for _, startup := range []bool{false, true} {
+		t.Run(map[bool]string{false: "manual", true: "startup"}[startup], func(t *testing.T) {
+			testEnableUpload(t, startup)
+		})
+	}
+}
+
+func testEnableUpload(t *testing.T, startup bool) {
 	ctx := context.Background()
 	store, err := storage.Open(t.TempDir())
 	if err != nil {
@@ -37,7 +45,7 @@ func TestLocalEnableUploadsAfterOfflinePasswordStop(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e, _ := openTest(t)
+	e, clock := openTest(t)
 	if err := e.Configure(ctx, Configuration{Network: Network{ServerURL: server.URL, RegistrationCode: invite.Code}}); err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +62,21 @@ func TestLocalEnableUploadsAfterOfflinePasswordStop(t *testing.T) {
 	if err := e.Restored(ctx, previous.CycleID); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.Enable(ctx); err != nil {
+	if startup {
+		directory := e.directory
+		if err := e.Close(); err != nil {
+			t.Fatal(err)
+		}
+		e, err = Open(directory, clock)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer e.Close()
+		e.LicenseVerifier = license.Verifier{PublicKey: testLicensePublic}
+		if err := e.Start(ctx); err != nil {
+			t.Fatal(err)
+		}
+	} else if err := e.Enable(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if err := e.Tick(ctx); err != nil {

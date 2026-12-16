@@ -199,7 +199,7 @@ if (quiz.dataset.offlineClient === "true") {
             const info = await response.json();
             const resting = current && current.lockOnly && current.holdSeconds != null;
             document.getElementById("client-info").textContent = resting
-                ? `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 休息 10 分钟`
+                ? `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 休息中`
                 : `${info.connected ? "已连接服务器" : "离线运行"} · ${info.licenseLabel || "未授权"} · 本地题库 ${info.questionCount} 道 · 每轮 ${info.intervalSeconds} 秒`;
         } catch { }
     };

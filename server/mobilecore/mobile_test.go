@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -109,5 +110,51 @@ func TestMobileUsesWindowsOfflineHTTPAndRewardStateMachine(t *testing.T) {
 	}
 	if callNative(t, r, "password", map[string]any{"password": "123456"})["authorized"] != true {
 		t.Fatal("正确密码未停用")
+	}
+}
+
+func TestMobileRestartEnablesPreviousStop(t *testing.T) {
+	clock := new(testClock)
+	directory := t.TempDir()
+	r, err := NewRuntime(directory, strings.Repeat("a", 64), "mobile-test", "", clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callNative(t, r, "configure", map[string]any{"configuration": map[string]any{"password": "123456"}})
+	callNative(t, r, "tick", nil)
+	stopped := callNative(t, r, "password", map[string]any{"password": "123456"})["status"].(map[string]any)
+	callNative(t, r, "restored", map[string]any{"cycleId": stopped["cycleId"]})
+	clock.tick.Add(int64(time.Hour))
+	if s := callNative(t, r, "tick", nil)["status"].(map[string]any); s["mode"] != "suspended" {
+		t.Fatal("同次运行内提前撤销停用", s)
+	}
+	r.Close()
+	again, err := NewRuntime(directory, strings.Repeat("a", 64), "mobile-test", "", clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	s := callNative(t, again, "tick", nil)["status"].(map[string]any)
+	if s["mode"] != "enabled" || s["phase"] != "Counting" || s["remainingSeconds"] != float64(300) {
+		t.Fatal("移动端重新运行沿用了上次停用", s)
+	}
+}
+
+func TestMobileImportedStopIsEnabledAtStartup(t *testing.T) {
+	legacy, _ := json.Marshal(map[string]any{
+		"passwordHash": base64.StdEncoding.EncodeToString(make([]byte, 16)) + "." + base64.StdEncoding.EncodeToString(make([]byte, 32)),
+		"deviceId":     "kept-device", "token": strings.Repeat("b", 64), "mode": "suspended", "suspensionId": "old-stop",
+		"localSequence": 4, "nextPolicy": quiz.Policy{IntervalSeconds: 300},
+	})
+	r, err := NewRuntime(t.TempDir(), strings.Repeat("a", 64), "mobile-test", string(legacy), new(testClock))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	reply := callNative(t, r, "tick", nil)
+	s := reply["status"].(map[string]any)
+	connection := reply["connection"].(map[string]any)
+	if s["mode"] != "enabled" || s["phase"] != "Counting" || s["passwordReady"] != true || connection["deviceId"] != "kept-device" || connection["token"] != strings.Repeat("b", 64) {
+		t.Fatal("旧状态导入后的启动没有启用或丢失绑定", s)
 	}
 }

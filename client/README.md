@@ -2,12 +2,14 @@
 
 `QuizLock.Windows` 提供系统服务托管、本机受保护通信、会话助手及 SEB 接入；`QuizLock.Agent` 只负责受管用户界面。业务周期、私有答案和同步在 `server/cmd/quizlock-client` 的 Go 本地引擎实现，仅注册一个 `QuizLock` Windows 服务。
 
+安装脚本在首次和覆盖安装时均设置并校验服务为开机自动启动，等待服务实际运行后才报告完成。系统服务在受管账户登录后启动会话助手；安装后的开机启动无需用户另设启动项。停用仅对本次运行有效，客户端进程或系统服务重新启动后自动开启守护；已启用周期和奖励保留，本机也可无需密码立即重新启用。
+
 ## 构建
 
 在完整仓库根目录执行：
 
 ```powershell
-powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.2-dev
+powershell -NoProfile -File scripts/publish-client.ps1 -Version 0.7.3-dev
 ```
 
 构建机需要 Go 1.27.3、Python 3.9+、VS 2019 MSBuild 和 .NET Framework 4.8 引用程序集，以及已恢复 NuGet 依赖的 SEB `v3.10.3` 源码和固定VC++ x64离线运行库。路径、版本及摘要见 `docs/build-environment.md`，可用 `-SebSource`、`-GoPath`、`-MSBuildPath`、`-VCRedistPath` 指定文件。目标电脑无需 Go、Python 或 Node.js，包内运行库不临时联网下载。
@@ -39,3 +41,5 @@ python scripts/patch-seb.py --source output/client-build/review/source --project
 0.7.1-dev 增加桌面控制面板和本机无需密码启动守护，停用及敏感设置仍需管理密码。快捷方式使用 `--settings`；助手已运行时唤起原控制面板，关闭窗口不退出助手。服务、Runtime 和 Agent 使用同一份桥接程序集，升级时必须一并替换。
 
 0.7.2-dev 修复奖励永久延长所有后续周期的问题。当前出题奖励、下一轮待用奖励和下次休息奖励分别保存，各自在对应周期使用一次，保留答对奖励及30分钟上限。
+
+0.7.3-dev 在客户端进程或系统服务启动时默认开启守护，不沿用上次停用；本次运行内仍可验证密码停用。已启用的周期、答题恢复授权及奖励保留。安装脚本对新装和覆盖安装均校验开机自动启动。

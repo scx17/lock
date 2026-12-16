@@ -112,13 +112,12 @@ namespace QuizLock.Agent
                     licensePrompted = true;
                     if (state.license?.authorized != true && state.phase != "Locked" && state.phase != "StartingQuiz") tray.ShowBalloonTip(8000, "设备未授权", "到点仅锁屏，不出题。可从托盘“产品授权”粘贴授权码。", Forms.ToolTipIcon.Info);
                 }
-                var phase = state.mode == "suspended" ? "持续停用" : state.phase == "Counting" ? "剩余 " + state.remainingSeconds + " 秒" : state.phase == "NotReady" ? "待就绪" : state.lockOnly ? "锁屏中" : "答题中";
+                var phase = state.mode == "suspended" ? "本次已停用" : state.phase == "Counting" ? "剩余 " + state.remainingSeconds + " 秒" : state.phase == "NotReady" ? "待就绪" : state.lockOnly ? "锁屏中" : "答题中";
                 tray.Text = "答题锁屏 · " + phase + " · " + state.questionCount + "题" + (state.connected ? " · 在线" : " · 离线");
                 if (state.license?.authorized != true) tray.Text = "答题锁屏 · " + phase + " · " + (state.license?.label ?? "未授权") + " · 不出题";
                 else if (state.license.state == "expiring") tray.Text = "答题锁屏 · " + phase + " · 授权即将到期";
                 var locked = state.phase == "StartingQuiz" || state.phase == "Locked";
                 systemMute.Apply(locked);
-                playback.Apply(locked, !ExamShellRunning());
                 if (!locked) ReminderWindow.Present(state.reminders);
                 if (locked && !string.IsNullOrEmpty(state.playUrl) && (runtime == null || runtime.HasExited))
                 {
@@ -133,6 +132,7 @@ namespace QuizLock.Agent
                 {
                     ControlClient.Send(new Request { op = "restored", token = state.token, cycleId = state.cycleId });
                 }
+                await playback.Apply(locked, !ExamShellRunning());
             }
             catch (Exception) { tray.Text = "答题锁屏 · 等待恢复当前周期"; }
             finally { busy = false; }
@@ -146,12 +146,12 @@ namespace QuizLock.Agent
 
         private void Password()
         {
-            var window = new Window { Title = "持续停用定时锁屏", Width = 430, Height = 300, WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true };
+            var window = new Window { Title = "停用定时锁屏", Width = 430, Height = 300, WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true };
             var panel = new StackPanel { Margin = new Thickness(24) };
-            panel.Children.Add(new TextBlock { Text = "密码正确后持续停用定时锁屏。之后从控制面板或托盘点击启动即可恢复，无需再次验证密码。", TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(new TextBlock { Text = "密码正确后停用本次运行的定时锁屏。程序重新启动后自动开启守护；也可从控制面板或托盘立即启动，无需再次验证密码。", TextWrapping = TextWrapping.Wrap });
             var input = new PasswordBox { Margin = new Thickness(0, 18, 0, 18), FontSize = 18 };
             panel.Children.Add(input);
-            var button = new Button { Content = "验证并持续停用", Height = 36 };
+            var button = new Button { Content = "验证并停用本次守护", Height = 36 };
             button.Click += (sender, args) =>
             {
                 if (ControlClient.Password(input.Password)) window.Close();

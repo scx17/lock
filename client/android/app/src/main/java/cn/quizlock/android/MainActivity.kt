@@ -49,7 +49,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (::engine.isInitialized && engine.configured && engine.state.optBoolean("guardStarted") && !engine.running) {
+        if (::engine.isInitialized && engine.configured && !engine.running) {
             startForegroundService(Intent(this, GuardService::class.java))
         }
         handler.post(refresh)
@@ -146,8 +146,8 @@ class MainActivity : Activity() {
             details = Ui.text(this, "", 14f).apply { setTextIsSelectable(true) }
             content.addView(details)
             content.addView(Ui.text(this, "Redmi／小米：请在系统设置中允许自启动，并把电池策略设为“无限制”。权限被撤销或应用被强行停止后，需要家长重新恢复守护。", 14f))
-            content.addView(Ui.text(this, "停用后点击“启用守护”即可重新计时，无需验证密码。关闭设置不会停止守护。到时答题界面持续覆盖桌面，按 Home 不解除本轮。", 14f))
-            content.addView(Ui.text(this, "基础5分钟出题，30分钟使用后休息10分钟；答对奖励仅延后下一次出题和休息，最多30分钟。断网使用本地题库和本机授权。", 14f))
+            content.addView(Ui.text(this, "停用仅对本次运行有效，程序重新启动后自动开启守护；也可点击“启用守护”立即恢复。关闭设置不会停止守护。到时答题界面持续覆盖桌面，按 Home 不解除本轮。", 14f))
+            content.addView(Ui.text(this, "基础5分钟出题，使用10分钟后休息30分钟；答对奖励仅延后下一次出题和休息，最多30分钟。断网使用本地题库和本机授权。", 14f))
             updateStatus()
         }
     }

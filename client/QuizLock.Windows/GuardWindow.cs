@@ -30,7 +30,7 @@ namespace QuizLock.Windows
             Add(panel, "版本更新", () => new UpdateWindow { Owner = this }.ShowDialog());
             Add(panel, "产品授权", () => new LicenseWindow { Owner = this }.ShowDialog());
             panel.Children.Add(message);
-            panel.Children.Add(new TextBlock { Text = "停用后可直接启动，无需验证密码。关闭此窗口不会停止后台守护。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0) });
+            panel.Children.Add(new TextBlock { Text = "停用仅对本次运行有效，程序重新启动后自动开启守护；也可直接启动，无需验证密码。关闭此窗口不会停止后台守护。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0) });
             var shell = new DockPanel();
             var close = new Button { Content = "关闭", Height = 34, MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(24, 8, 24, 16), IsCancel = true };
             close.Click += (sender, args) => Close();

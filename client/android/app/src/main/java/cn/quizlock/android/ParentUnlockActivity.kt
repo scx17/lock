@@ -16,7 +16,7 @@ class ParentUnlockActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val content = Ui.column(this)
         content.addView(Ui.title(this, "家长解锁"))
-        content.addView(Ui.text(this, "输入家长密码解锁并持续停用。返回首页点击“启用守护”可重新计时，启用无需验证密码。"))
+        content.addView(Ui.text(this, "输入家长密码解锁并停用本次守护。程序重新启动后自动开启；返回首页也可无需密码立即启用。"))
         val password = Ui.field(this, "家长密码", true)
         val error = Ui.text(this, "")
         content.addView(password)

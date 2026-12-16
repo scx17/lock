@@ -14,6 +14,7 @@ using SafeExamBrowser.Logging;
 using SafeExamBrowser.Settings;
 using SafeExamBrowser.Settings.Security;
 using SafeExamBrowser.Settings.Service;
+using PlaybackStatus = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
 
 namespace QuizLock.Windows.Tests
 {
@@ -30,11 +31,45 @@ namespace QuizLock.Windows.Tests
     {
         private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
 
+        private static void TestMuteRecord(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, "lock-mute.txt");
+            var audio = new SystemMute(path);
+            var muted = false;
+            Func<bool, bool> setMuted = value => { muted = value; return true; };
+            audio.Apply(true, muted, value =>
+            {
+                Require(File.ReadAllText(path) == "0", "静音前没有保存原状态");
+                return setMuted(value);
+            });
+            Require(muted, "进入锁屏后没有静音");
+            File.SetLastWriteTimeUtc(path, new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            var savedAt = File.GetLastWriteTimeUtc(path);
+            audio.Apply(true, muted, setMuted);
+            Require(File.GetLastWriteTimeUtc(path) == savedAt, "锁屏轮询重写了静音恢复记录");
+
+            File.WriteAllBytes(path, new byte[] { 0 });
+            audio.Apply(true, muted, setMuted);
+            Require(muted && File.ReadAllText(path) == "0", "锁屏期间未修复损坏记录或提前打开了声音");
+            File.WriteAllBytes(path, new byte[] { 0 });
+            audio.Apply(false, muted, value => false);
+            Require(muted && File.Exists(path), "声音恢复失败后丢失了重试所需的记录");
+            audio.Apply(false, muted, setMuted);
+            Require(!muted && !File.Exists(path), "解锁后没有从损坏记录恢复声音");
+
+            muted = true;
+            audio.Apply(true, muted, setMuted);
+            audio.Apply(false, muted, setMuted);
+            Require(muted && !File.Exists(path), "解锁时取消了锁屏前主动设置的静音");
+        }
+
         private static int Main()
         {
             var directory = Path.Combine(Path.GetTempPath(), "quizlock-native-test-" + Guid.NewGuid().ToString("N"));
             try
             {
+                TestMuteRecord(directory);
                 var engaged = LockMute.Decide(false, false, true, false);
                 Require(engaged.Holding && !engaged.PreviousMuted && engaged.WriteMute && engaged.Mute, "锁屏没有记下原来有声音并静音");
                 var kept = LockMute.Decide(true, false, true, true);
@@ -48,21 +83,14 @@ namespace QuizLock.Windows.Tests
                 var unchanged = LockMute.Decide(true, true, false, true);
                 Require(!unchanged.Holding && !unchanged.WriteMute, "锁屏前已静音时解锁不应打开声音");
                 Require(!LockMute.Decide(false, false, false, false).WriteMute, "未锁屏时改动了系统静音");
-                var pause = PlaybackPause.Decide(false, true, true, true);
-                Require(pause.Holding && pause.PressSpace, "锁屏时没有暂停播放器");
-                var repeated = PlaybackPause.Decide(true, true, true, true);
-                Require(repeated.Holding && !repeated.PressSpace, "锁屏期间重复按了空格");
-                var hidden = PlaybackPause.Decide(false, true, true, false);
-                Require(!hidden.Holding && !hidden.PressSpace, "考试桌面已经起来后还在按空格");
-                var absent = PlaybackPause.Decide(false, false, true, true);
-                Require(!absent.Holding && !absent.PressSpace, "没有播放器时也按了空格");
-                var wait = PlaybackPause.Decide(true, true, false, false);
-                Require(wait.Holding && !wait.PressSpace, "还在锁屏桌面时就恢复了播放");
-                var resume = PlaybackPause.Decide(true, true, false, true);
-                Require(!resume.Holding && resume.PressSpace, "解锁后没有恢复播放");
-                var closed = PlaybackPause.Decide(true, false, false, true);
-                Require(!closed.Holding && !closed.PressSpace, "播放器已关闭时仍然按空格");
-                Require(!PlaybackPause.Decide(false, true, false, true).PressSpace, "未暂停过却在解锁时按了空格");
+                Require(PlaybackPause.Decide(true, false, false, PlaybackStatus.Playing) == PlaybackAction.Pause, "锁屏时没有暂停正在播放的视频");
+                Require(PlaybackPause.Decide(true, false, true, PlaybackStatus.Playing) == PlaybackAction.Pause, "锁屏期间恢复播放后没有再次暂停");
+                Require(PlaybackPause.Decide(true, false, false, PlaybackStatus.Paused) == PlaybackAction.None, "锁屏时动了原本已暂停的视频");
+                Require(PlaybackPause.Decide(false, false, true, PlaybackStatus.Paused) == PlaybackAction.None, "还在锁屏桌面时就恢复了播放");
+                Require(PlaybackPause.Decide(false, true, true, PlaybackStatus.Paused) == PlaybackAction.Resume, "解锁后没有恢复已暂停的视频");
+                Require(PlaybackPause.Decide(false, true, true, null) == PlaybackAction.Forget, "播放器已关闭时没有清理记录");
+                Require(PlaybackPause.Decide(false, true, true, PlaybackStatus.Changing) == PlaybackAction.None, "播放状态转换时没有等待回执");
+                Require(PlaybackPause.Decide(false, true, false, PlaybackStatus.Paused) == PlaybackAction.None, "解锁时恢复了用户主动暂停的视频");
                 var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
                 var expected = System.ServiceModel.EndpointIdentity.CreateIdentity(Claim.CreateWindowsSidClaim(system));
                 var verifier = IdentityVerifier.CreateDefault();
@@ -100,7 +128,7 @@ namespace QuizLock.Windows.Tests
                     }
                     Require(allowedClient, "自建客户端未按忽略签名加入白名单");
                 }
-                Console.WriteLine("PASS: SYSTEM 身份校验、外部令牌拒绝及真实 SEB 配置解析映射");
+                Console.WriteLine("PASS: 静音记录恢复、视频暂停判定、SYSTEM 身份校验、外部令牌拒绝及真实 SEB 配置解析映射");
                 return 0;
             }
             catch (Exception exception) { Console.Error.WriteLine(exception); return 1; }

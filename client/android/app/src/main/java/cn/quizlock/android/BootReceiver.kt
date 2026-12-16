@@ -9,7 +9,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action !in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED)) return
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) (context.applicationContext as QuizLockApp).updater.reconcileInstalled()
         val engine = (context.applicationContext as QuizLockApp).engine
-        if (engine.configured && engine.state.optBoolean("guardStarted")) {
+        if (engine.configured) {
             runCatching { context.startForegroundService(Intent(context, GuardService::class.java)) }
                 .onFailure {
                     GuardNotifications.createChannels(context)

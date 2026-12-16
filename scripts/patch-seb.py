@@ -98,7 +98,7 @@ def main():
     replace_once(shell, "\t\tprivate readonly IActionCenter actionCenter;", "\t\tprivate global::QuizLock.Windows.QuizSession quizSession;\n\t\tprivate readonly IActionCenter actionCenter;")
     replace_once(shell, "\t\tprivate void RegisterEvents()\n\t\t{", "\t\tprivate void RegisterEvents()\n\t\t{\n\t\t\tquizSession = new global::QuizLock.Windows.QuizSession(Settings.Browser.StartUrl, () => TryRequestShutdown());")
     replace_once(shell, "\t\tprivate void DeregisterEvents()\n\t\t{", "\t\tprivate void DeregisterEvents()\n\t\t{\n\t\t\tquizSession?.Dispose();")
-    method(shell, "private bool TryInitiateShutdown()", """            var dialog = uiFactory.CreatePasswordDialog("密码正确后将持续停用定时锁屏，重启和断网后保持。", "管理密码与持续停用");
+    method(shell, "private bool TryInitiateShutdown()", """            var dialog = uiFactory.CreatePasswordDialog("密码正确后停用本次守护；程序重新启动后自动开启，断网不会重新启用。", "管理密码与本次停用");
             var result = dialog.Show();
             if (!result.Success || !IsValidQuitPassword(result.Password)) return false;
             return TryRequestShutdown();""")

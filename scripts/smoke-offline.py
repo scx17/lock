@@ -294,7 +294,7 @@ def main():
                 page.goto(address + "/devices")
                 expect(page.locator("[data-device-license]")).to_contain_text("未授权", timeout=12000)
                 page.locator("[data-device-name]").click()
-                page.get_by_role("button", name="无条件解锁并持续停用", exact=True).click()
+                page.get_by_role("button", name="无条件解锁并停用本次守护", exact=True).click()
                 restoring = worker.ready("Restoring")
                 assert restoring["restoreAuthorized"] and restoring["mode"] == "suspended"
                 worker.call("restored", cycleId=restoring["cycleId"])

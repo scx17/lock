@@ -2,6 +2,13 @@
 
 本文件记录本轮实际观察结果，未运行的检查不标为通过。
 
+## 2026-11-09 启动默认开启守护
+
+- Go 1.27.3构建Windows0.7.3-dev引擎，全量测试及vet通过；Windows与Linux实际引擎的隔离进程验证均通过停用、退出、再次运行自动开启。
+- Windows仍使用192.168.5.181的VS2019 Build Tools及固定.NET4.8引用程序集1.0.3。重建桥接、助手、测试及SEB Client；其余SEB依赖沿用摘要核验过的0.7.2-dev包，SEB Client从固定v3.10.3源码应用当前补丁后编译。完整包已部署并核对实际版本、健康PID和周期保留。
+- Android0.3.2-dev（9）的AAR、APK、测试APK、JVM及Lint通过；K60未更新，仍运行0.3.0-dev（7），此前MIUI机主验证仍待完成。iOS未构建、未部署。
+- 构建摘要、验证范围和备份见 [启动默认开启验证](validation/M13-windows-autostart.md)。
+
 ## 2026-11-08 Android 共用引擎构建
 
 - Android 0.3.x 通过固定 Go Mobile `v0.0.0-20261011034528-197770444867` 生成 AAR，复用 Windows Go 引擎；工具记录在 `server/go.mod`，由 `scripts/build-mobile-core.py` 构建。

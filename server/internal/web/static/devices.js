@@ -2,7 +2,7 @@
 
 const deviceTable = document.querySelector("[data-device-table]");
 const devicePollStatus = document.getElementById("device-poll-status");
-const modes = {enabled: "已启用", suspended: "持续停用", unknown: "尚未同步"};
+const modes = {enabled: "已启用", suspended: "本次已停用", unknown: "尚未同步"};
 const phases = {NotReady: "待就绪", Counting: "计时中", StartingQuiz: "正在锁屏", Locked: "答题中", Restoring: "正在恢复", Exempt: "已停用", Password: "管理密码验证", Recovering: "正在恢复本轮"};
 const syncStates = {offline: "离线缓存", syncing: "增量更新中", up_to_date: "已同步", error: "更新待重试", license_required: "未授权，暂停更新"};
 let devicePolling = false;

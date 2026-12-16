@@ -60,7 +60,7 @@ func main(){
         if 'INSTRUMENTATION_RESULT: result=PASS' not in result.stdout:
             raise RuntimeError('共享引擎真机验证失败，请查看独立测试日志')
         report = {'result': 'PASS', 'serial': args.serial, 'model': run(['shell', 'getprop', 'ro.product.model'], text=True).stdout.strip(),
-                  'checks': ['真实JNI', '隔离本地状态', '离线判题', '错题换题', '30秒停留', '一次性奖励', '休息10分钟', '暂停题目计时', '密码停用', '免密启用'],
+                  'checks': ['真实JNI', '隔离本地状态', '离线判题', '错题换题', '30秒停留', '一次性奖励', '休息30分钟', '暂停题目计时', '密码停用', '免密启用'],
                   'timing': '测试APK中的可控时钟，不代表完整自然间隔实跑'}
         (output / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         print(json.dumps(report, ensure_ascii=False))

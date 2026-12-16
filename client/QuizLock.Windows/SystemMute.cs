@@ -1,6 +1,9 @@
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+
+[assembly: InternalsVisibleTo("QuizLock.Windows.Tests")]
 
 namespace QuizLock.Windows
 {
@@ -39,28 +42,20 @@ namespace QuizLock.Windows
 
         public void Apply(bool locked)
         {
-            bool current;
-            if (!TryGetMuted(out current)) return;
-            var priorHolding = false;
-            var priorMuted = false;
-            if (File.Exists(path))
-            {
-                var text = File.ReadAllText(path).Trim();
-                if (text != "0" && text != "1") return;
-                priorHolding = true;
-                priorMuted = text == "1";
-            }
-            var decision = LockMute.Decide(priorHolding, priorMuted, locked, current);
+            if (TryGetMuted(out var current)) Apply(locked, current, TrySetMuted);
+        }
+
+        internal void Apply(bool locked, bool current, Func<bool, bool> setMuted)
+        {
             try
             {
-                if (decision.Holding)
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    // 先记下锁屏前的状态，再改设备。中途退出后下次仍能恢复，而不是把“已经静音”当成用户原来的选择。
-                    File.WriteAllText(path, decision.PreviousMuted ? "1" : "0");
-                }
-                if (decision.WriteMute && !TrySetMuted(decision.Mute)) return;
-                if (!decision.Holding && File.Exists(path)) File.Delete(path);
+                var saved = File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+                // 损坏的记录仍表示有待恢复的静音。锁屏前状态不明时，解锁后恢复声音。
+                var decision = LockMute.Decide(saved != null, saved == "1", locked, current);
+                // 先提交恢复记录，再静音。后续轮询沿用同一份记录。
+                if (decision.Holding && saved != "0" && saved != "1") MediaStateFile.Write(path, decision.PreviousMuted ? "1" : "0");
+                if (decision.WriteMute && !setMuted(decision.Mute)) return;
+                if (!decision.Holding && saved != null) File.Delete(path);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

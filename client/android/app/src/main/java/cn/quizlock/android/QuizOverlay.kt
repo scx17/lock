@@ -110,7 +110,7 @@ internal class QuizOverlay(private val context: Context, private val engine: Gua
         }
         val url = engine.playUrl
         status?.text = when {
-            engine.resting -> "休息10分钟，剩余 ${engine.holdSeconds} 秒；结束后恢复原出题倒计时"
+            engine.resting -> "休息剩余 ${engine.holdSeconds} 秒；结束后恢复原出题倒计时"
             !engine.authorized -> "${engine.licenseLabel} · 本轮只锁屏，请由家长解锁或在后台停用"
             engine.lastError.isNotEmpty() -> engine.lastError
             url.isEmpty() -> "正在准备本机题库…"

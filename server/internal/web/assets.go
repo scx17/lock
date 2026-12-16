@@ -47,7 +47,7 @@ func templates() (*template.Template, error) {
 			return map[string]string{"offline": "离线缓存", "syncing": "增量更新中", "up_to_date": "已同步", "error": "更新待重试", "license_required": "未授权，暂停更新"}[value]
 		},
 		"modeName": func(value string) string {
-			return map[string]string{"suspended": "持续停用", "enabled": "已启用", "unknown": "尚未同步"}[value]
+			return map[string]string{"suspended": "本次已停用", "enabled": "已启用", "unknown": "尚未同步"}[value]
 		},
 		"operationName": func(value string) string {
 			return map[string]string{"suspend": "永久解锁", "enable": "重新启用"}[value]

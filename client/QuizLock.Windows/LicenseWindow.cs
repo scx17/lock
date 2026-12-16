@@ -26,7 +26,7 @@ namespace QuizLock.Windows
             panel.Children.Add(copy);
             panel.Children.Add(new TextBlock { Text = "粘贴服务端生成的授权码", Margin = new Thickness(0, 18, 0, 0) });
             panel.Children.Add(code); panel.Children.Add(activate);
-            panel.Children.Add(new TextBlock { Text = "支持1个月、半年、1年和永久授权，首次激活也无需联网。激活不改变当前锁屏或持续停用状态。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) });
+            panel.Children.Add(new TextBlock { Text = "支持1个月、半年、1年和永久授权，首次激活也无需联网。激活不改变当前锁屏或本次停用状态。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) });
             Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             activate.Click += Activate;
             Loaded += async (sender, args) => await Refresh();

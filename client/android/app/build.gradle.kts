@@ -9,8 +9,8 @@ android {
         applicationId = "cn.quizlock.android"
         minSdk = 30
         targetSdk = 37
-        versionCode = providers.gradleProperty("quizlockVersionCode").orElse("8").get().toInt()
-        versionName = providers.gradleProperty("quizlockVersionName").orElse("0.3.1-dev").get()
+        versionCode = providers.gradleProperty("quizlockVersionCode").orElse("9").get().toInt()
+        versionName = providers.gradleProperty("quizlockVersionName").orElse("0.3.2-dev").get()
         testInstrumentationRunner = "cn.quizlock.android.SmokeInstrumentation"
     }
     buildFeatures { buildConfig = true }

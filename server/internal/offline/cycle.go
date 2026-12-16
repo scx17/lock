@@ -17,8 +17,8 @@ import (
 
 const (
 	answerHold       = 30 * time.Second
-	restInterval     = 30 * time.Minute
-	restDuration     = 10 * time.Minute
+	restInterval     = 10 * time.Minute
+	restDuration     = 30 * time.Minute
 	continueBonus    = 5 * time.Minute
 	maxContinueBonus = 30 * time.Minute
 )
@@ -164,7 +164,7 @@ func currentView(s localState, pool []CachedQuestion) (quiz.View, error) {
 		if s.Reason == "rest" {
 			seconds := restSeconds(s)
 			result.HoldSeconds = &seconds
-			result.Message = "休息 10 分钟，没有题目。时间到自动解锁，也可以用管理密码或后台解锁。"
+			result.Message = fmt.Sprintf("休息 %d 分钟，没有题目。时间到自动解锁，也可以用管理密码或后台解锁。", restDuration/time.Minute)
 			return result, nil
 		}
 		result.Message = "本轮为无题锁屏。请使用 Ctrl+Q 输入管理密码，或由后台解锁。"

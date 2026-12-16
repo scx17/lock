@@ -9,6 +9,28 @@ import (
 	"quizlock.local/server/internal/device"
 )
 
+// Start 在客户端进程启动时恢复守护，已启用的周期和待恢复桌面保持原状。
+func (e *Engine) Start(ctx context.Context) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if len(e.passwordHash) == 0 || e.state.Mode == "enabled" {
+		return nil
+	}
+	return e.persist(ctx, func(_ *sql.Tx, s *localState) error {
+		enable(s)
+		return nil
+	})
+}
+
+func enable(s *localState) {
+	s.Mode, s.SuspensionID = "enabled", ""
+	if s.Phase == "Exempt" {
+		s.Phase = "NotReady"
+	}
+	s.EventSequence++
+	s.Events = append(s.Events, device.Event{EventID: uuid.NewString(), Sequence: s.EventSequence, Kind: "local_enable", ControlRevision: s.ControlRevision})
+}
+
 func (e *Engine) Enable(ctx context.Context) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -25,9 +47,7 @@ func (e *Engine) Enable(ctx context.Context) error {
 		return errors.New("正在安装更新，请完成后再启用")
 	}
 	return e.persist(ctx, func(_ *sql.Tx, s *localState) error {
-		s.Mode, s.SuspensionID, s.Phase = "enabled", "", "NotReady"
-		s.EventSequence++
-		s.Events = append(s.Events, device.Event{EventID: uuid.NewString(), Sequence: s.EventSequence, Kind: "local_enable", ControlRevision: s.ControlRevision})
+		enable(s)
 		return nil
 	})
 }

@@ -174,44 +174,47 @@ func TestRestLockPausesQuizCountdown(t *testing.T) {
 	if status(t, e).Phase != "Counting" || status(t, e).RemainingSeconds != 200 {
 		t.Fatal("出题间隔被休息改掉")
 	}
-	e.state.RestElapsed = int64(restInterval) - int64(50*time.Second)
-	c.advance(50 * time.Second)
+	e.state.RestElapsed = int64(10*time.Minute - time.Second)
+	if err := e.Tick(ctx); err != nil || status(t, e).Phase != "Counting" {
+		t.Fatal("未满 10 分钟就进入休息", err)
+	}
+	c.advance(time.Second)
 	if err := e.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}
 	resting := status(t, e)
 	view, err := e.Current(ctx, resting.Token)
-	if err != nil || resting.Phase != "StartingQuiz" || !view.LockOnly || view.Question != nil || view.HoldSeconds == nil || *view.HoldSeconds != int(restDuration/time.Second) {
-		t.Fatal("半小时未进入无题休息", resting, view, err)
+	if err != nil || resting.Phase != "StartingQuiz" || !view.LockOnly || view.Question != nil || view.HoldSeconds == nil || *view.HoldSeconds != 1800 {
+		t.Fatal("使用满 10 分钟未进入 30 分钟无题休息", resting, view, err)
 	}
-	if resting.RemainingSeconds != 150 {
+	if resting.RemainingSeconds != 199 {
 		t.Fatal("休息改了出题剩余时间", resting.RemainingSeconds)
 	}
 	if _, err := e.Answer(ctx, resting.Token, quiz.AnswerInput{RequestID: "rest", AssignmentID: "rest", ChoiceIDs: []string{"A"}}); !errors.Is(err, license.ErrRequired) {
 		t.Fatal("休息锁屏接受了答题", err)
 	}
-	c.advance(restDuration - time.Second)
+	c.advance(30*time.Minute - time.Second)
 	if err := e.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if e.Authorized(resting.Token) {
-		t.Fatal("未满 10 分钟就解锁")
+		t.Fatal("未满 30 分钟就解锁")
 	}
 	c.advance(time.Second)
 	if err := e.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if !e.Authorized(resting.Token) || !status(t, e).RestoreAuthorized {
-		t.Fatal("休息满 10 分钟未解锁")
+		t.Fatal("休息满 30 分钟未解锁")
 	}
 	if err := e.Restored(ctx, resting.CycleID); err != nil {
 		t.Fatal(err)
 	}
 	resumed := status(t, e)
-	if resumed.Phase != "Counting" || resumed.CycleID != resting.CycleID || resumed.RemainingSeconds != 150 || resumed.LockOnly {
+	if resumed.Phase != "Counting" || resumed.CycleID != resting.CycleID || resumed.RemainingSeconds != 199 || resumed.LockOnly {
 		t.Fatal("休息结束没有回到原来的出题倒计时", resumed)
 	}
-	c.advance(150 * time.Second)
+	c.advance(199 * time.Second)
 	if err := e.Tick(ctx); err != nil {
 		t.Fatal(err)
 	}

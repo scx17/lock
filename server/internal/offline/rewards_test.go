@@ -110,7 +110,7 @@ func TestRestConsumesItsRewardWithoutRemovingQuizReward(t *testing.T) {
 		t.Fatal(err)
 	}
 	if current := status(t, e); current.RemainingSeconds != 599 || current.IntervalSeconds != 600 || restLimit(e.state) != restInterval {
-		t.Fatal("休息后没有恢复三十分钟门槛，或删除了尚未用完的出题奖励", current)
+		t.Fatal("休息后没有恢复十分钟门槛，或删除了尚未用完的出题奖励", current)
 	}
 	e.state.RestElapsed = int64(restInterval) - int64(time.Second)
 	clock.advance(time.Second)

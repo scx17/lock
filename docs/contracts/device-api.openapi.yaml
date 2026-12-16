@@ -363,7 +363,7 @@ paths:
               properties:
                 operationId: {type: string, minLength: 1, maxLength: 128}
                 kind: {enum: [suspend, enable]}
-                controlRevision: {type: integer, minimum: 0, description: 启用时匹配当前版本；suspend忽略旧页面版本，无条件解锁并持续停用}
+                controlRevision: {type: integer, minimum: 0, description: 启用时匹配当前版本；suspend忽略旧页面版本，无条件解锁并停用本次运行；客户端进程重启后默认启用}
                 suspensionId: {type: string, description: 启用时必须匹配当前停用标识；已启用时为空}
       responses:
         '200':

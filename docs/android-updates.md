@@ -13,12 +13,12 @@
 
 MIUI 实测在系统更新安装后会重置悬浮窗授权。本机已恢复原授权；其他设备若出现同样情况，首页和守护通知会提示权限不足，由家长重新授予。应用不会绕过系统授权或更改手机全局优化设置。
 
-Android 使用系统 APK 安装界面和临时只读 `content://` 授权。取消后旧版保持可用，可重新确认。安装成功由实际已安装的 `versionCode` 判定，不把安装器返回值单独视为成功；包替换广播会恢复已有服务。已持续停用的设备不会因此自动启用。
+Android 使用系统 APK 安装界面和临时只读 `content://` 授权。取消后旧版保持可用，可重新确认。安装成功由实际已安装的 `versionCode` 判定，不把安装器返回值单独视为成功；包替换广播会恢复已有服务。从0.3.2-dev起，客户端进程重新启动会默认开启守护，不沿用上次停用；已启用的周期和奖励继续按原进度恢复。
 
 ## 构建与发布
 
 ```bash
-python3 scripts/publish-android.py --go /path/to/go --version-name 0.3.1-dev --version-code 8
+python3 scripts/publish-android.py --go /path/to/go --version-name 0.3.2-dev --version-code 9
 ```
 
 构建输出 `output/android/quizlock-android-<版本名>-debug.apk` 和 `SHA256SUMS`，同时执行 JVM 测试与 Lint。后台从 APK 自动读取包名、版本名、版本编号、最低 SDK 和签名证书，最多128MiB；只接受 `cn.quizlock.android` 的单一完整 APK，验证 v2 或更新签名。版本名使用项目的语义版本格式，`versionCode` 每次升级应递增且不能重复发布。

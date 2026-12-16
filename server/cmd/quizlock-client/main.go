@@ -114,6 +114,9 @@ func run() error {
 		}
 		return json.NewEncoder(os.Stdout).Encode(status)
 	}
+	if err := engine.Start(ctx); err != nil {
+		return err
+	}
 	handler, err := offlinehttp.Handler(engine)
 	if err != nil {
 		return err

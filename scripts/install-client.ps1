@@ -63,7 +63,12 @@ if(!(Get-Service -Name QuizLock -ErrorAction SilentlyContinue)){
     & sc.exe create QuizLock binPath= $taskBinary start= auto DisplayName= '答题锁屏服务'
     if($LASTEXITCODE -ne 0){throw '注册答题锁屏服务失败。'}
 }
+& sc.exe config QuizLock start= auto | Out-Null
+if($LASTEXITCODE -ne 0){throw '设置答题锁屏服务开机自动启动失败。'}
+$taskService=Get-CimInstance Win32_Service -Filter "Name='QuizLock'"
+if($taskService.StartMode -ne 'Auto'){throw '答题锁屏服务未设置为开机自动启动，安装未完成。'}
 & sc.exe failure QuizLock reset= 86400 actions= restart/5000/restart/10000/restart/30000 | Out-Null
+if($LASTEXITCODE -ne 0){throw '设置答题锁屏服务故障自动重启失败。'}
 $taskShell=New-Object -ComObject WScript.Shell
 foreach($taskShortcutDirectory in @([Environment]::GetFolderPath('CommonPrograms'),[Environment]::GetFolderPath('CommonDesktopDirectory'))){
     $taskShortcut=$taskShell.CreateShortcut((Join-Path $taskShortcutDirectory '答题锁屏.lnk'))
@@ -73,4 +78,5 @@ foreach($taskShortcutDirectory in @([Environment]::GetFolderPath('CommonPrograms
     $taskShortcut.Save()
 }
 Start-Service -Name QuizLock
-Write-Output '安装完成。默认每300秒锁屏；授权后按范围出题，未授权只锁屏。桌面快捷方式可打开控制面板，无需密码启动守护；托盘可设置间隔、范围和管理密码，断网不影响本地运行。'
+(Get-Service -Name QuizLock).WaitForStatus('Running',[TimeSpan]::FromSeconds(30))
+Write-Output '安装完成，已设置开机自动启动；受管账户登录后自动启动托盘助手。默认每300秒锁屏；授权后按范围出题，未授权只锁屏。停用仅对本次运行有效，程序重新启动后自动开启守护。'

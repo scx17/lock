@@ -55,11 +55,12 @@ class GuardEngine(private val context: Context) {
     init {
         applySnapshot(JSONObject(core.call("{\"op\":\"status\"}")))
         if (!state.optBoolean("coreImported")) {
-            val preserved = setOf("guardStarted", "androidUpdate", "displayedReminders")
+            val preserved = setOf("androidUpdate", "displayedReminders")
             state.keys().asSequence().toList().filter { it !in preserved }.forEach(state::remove)
             state.put("coreImported", true)
-            save()
         }
+        state.remove("guardStarted")
+        save()
     }
 
     val bound get() = deviceToken.isNotEmpty()
@@ -134,7 +135,6 @@ class GuardEngine(private val context: Context) {
         }
     }
     private fun startConfiguredGuard(): String? {
-        state.put("guardStarted", true); save()
         return runCatching { context.startForegroundService(Intent(context, GuardService::class.java)); null }
             .getOrElse { "配置已保存，请回到应用完成守护启动" }
     }
@@ -159,7 +159,6 @@ class GuardEngine(private val context: Context) {
         if (!GuardPermissions.ready(context)) { done("请先授予悬浮窗权限"); return }
         call("enable") {
             val error = error(it)
-            if (error == null) { state.put("guardStarted", true); save() }
             done(error)
         }
     }
@@ -180,7 +179,7 @@ class GuardEngine(private val context: Context) {
     fun tick(permissionsReady: Boolean) {
         if (tickPending) return
         tickPending = true
-        call(if (permissionsReady && state.optBoolean("guardStarted")) "tick" else "status") {
+        call(if (permissionsReady) "tick" else "status") {
             tickPending = false
             status.optJSONArray("reminders").objects().forEach { reminder ->
                 val id = reminder.getString("deliveryId")
